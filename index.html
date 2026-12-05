@@ -1,0 +1,2219 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloudys Studio — Enciclopédia Atmosférica (140 Nuvens & Tornados)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.25s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.97)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at 50% 0%, #0f172a 0%, #090d16 55%, #05080f 100%);
+            min-height: 100vh;
+            color: #f1f5f9;
+        }
+        .glass-header {
+            background: rgba(9, 13, 22, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .atmos-card {
+            transition: all 0.26s cubic-bezier(0.25, 0.8, 0.25, 1);
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.88) 100%);
+        }
+        .atmos-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(56, 189, 248, 0.45);
+            box-shadow: 0 20px 35px -12px rgba(2, 132, 199, 0.25), 0 8px 16px -6px rgba(245, 158, 11, 0.12);
+        }
+        .tornado-card:hover {
+            border-color: rgba(245, 158, 11, 0.55);
+            box-shadow: 0 20px 35px -12px rgba(245, 158, 11, 0.28), 0 8px 16px -6px rgba(239, 68, 68, 0.18);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Cabeçalho Fixo -->
+    <header class="sticky top-0 z-40 glass-header border-b border-slate-800/90 shadow-lg shadow-black/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <!-- Marca Cloudys Studio -->
+            <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-3 group focus:outline-none">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-cyan-400 via-sky-500 to-amber-500 p-0.5 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+                    <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
+                        <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                            <path d="M12 19v3M9.5 21h5" class="text-amber-400 stroke-amber-400"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight bg-gradient-to-r from-white via-cyan-200 to-amber-300 bg-clip-text text-transparent">
+                        Cloudys Studio
+                    </span>
+                    <p class="hidden sm:block text-[11px] font-semibold text-slate-400 tracking-wider uppercase">
+                        Enciclopédia Atmosférica • 140 Fenômenos
+                    </p>
+                </div>
+            </a>
+
+            <!-- Badge Dinâmico no Topo -->
+            <div class="flex items-center gap-2.5">
+                <div class="bg-slate-900/90 border border-slate-700/80 px-3.5 py-1.5 rounded-full flex items-center gap-2 shadow-inner">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <span id="headerCounter" class="text-xs sm:text-sm font-semibold text-slate-200">
+                        140 de 140 formações
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Seção Hero & Pesquisa Avançada -->
+    <section class="relative pt-8 pb-6 sm:pt-12 sm:pb-8 overflow-hidden">
+        <!-- Luzes atmosféricas de fundo -->
+        <div class="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
+        <div class="pointer-events-none absolute top-4 right-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center relative z-10">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-slate-900/90 text-cyan-300 border border-cyan-500/30 shadow-md mb-4">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                Atlas Internacional OMM + Nefologia Rara + Tornados & Escala EF
+            </div>
+
+            <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-3">
+                Explore <span class="bg-gradient-to-r from-cyan-400 via-sky-300 to-amber-400 bg-clip-text text-transparent">140 Nuvens & Tornados</span>
+            </h1>
+            <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mb-7 leading-relaxed">
+                Das delicadas fibras de gelo na alta troposfera e nuvens antropogênicas até supercélulas, trombas d'água e a Escala Fujita Aprimorada completa (EF0 a EF5).
+            </p>
+
+            <!-- Barra de Pesquisa em Tempo Real -->
+            <div class="max-w-2xl mx-auto mb-6">
+                <div class="relative group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-cyan-400 group-focus-within:text-amber-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Pesquisar nome, código ou escala (ex: EF5, Cb, Lenticularis, Tornado, Mammatus, Fogo...)" 
+                        class="w-full pl-12 pr-12 py-3.5 sm:py-4 bg-slate-900/90 border-2 border-slate-700/80 rounded-2xl text-white placeholder-slate-400 shadow-xl shadow-black/30 focus:outline-none focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/15 transition-all text-sm sm:text-base"
+                        autocomplete="off"
+                    >
+                    <button 
+                        id="clearSearchBtn" 
+                        onclick="clearSearch()" 
+                        title="Limpar pesquisa"
+                        class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-white transition-colors"
+                    >
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtros por Categoria -->
+            <div class="flex items-center justify-start lg:justify-center gap-2 overflow-x-auto no-scrollbar pb-2 px-1" id="filterContainer">
+                <button data-filter="Todos" class="filter-btn active whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/25">
+                    Todos (140)
+                </button>
+                <button data-filter="Nuvens Altas" class="filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-700/80">
+                    Nuvens Altas
+                </button>
+                <button data-filter="Nuvens Médias" class="filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-700/80">
+                    Nuvens Médias
+                </button>
+                <button data-filter="Nuvens Baixas" class="filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-700/80">
+                    Nuvens Baixas
+                </button>
+                <button data-filter="Desenvolvimento Vertical" class="filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-900/90 text-slate-300 hover:bg-slate-800 border border-slate-700/80">
+                    Desenvolvimento Vertical
+                </button>
+                <button data-filter="Raras & Especiais" class="filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-900/90 text-purple-300 hover:bg-slate-800 border border-purple-500/30">
+                    ✦ Raras & Especiais
+                </button>
+                <button data-filter="Tornados & Vórtices" class="filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-900/90 text-amber-300 hover:bg-slate-800 border border-amber-500/40">
+                    🌪️ Tornados & Vórtices
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <!-- Contador Dinâmico -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-3 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+                <span class="text-sm font-medium text-slate-400">Mostrando</span>
+                <span id="dynamicCountBadge" class="px-2.5 py-0.5 rounded-lg bg-cyan-500 text-slate-950 text-sm font-extrabold shadow-sm">
+                    140
+                </span>
+                <span class="text-sm font-medium text-slate-400">de <strong class="text-white">140</strong> formações atmosféricas</span>
+            </div>
+            <p id="activeFilterLabel" class="text-xs text-slate-400">
+                Categoria: <span class="font-semibold text-cyan-300">Catálogo Completo</span> • Clique em qualquer card para abrir a ficha técnica
+            </p>
+        </div>
+
+        <!-- Grid Responsivo -->
+        <div id="cloudsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <!-- Cards gerados via JS -->
+        </div>
+
+        <!-- Estado Vazio -->
+        <div id="emptyState" class="hidden text-center py-16 px-4 bg-slate-900/80 rounded-3xl border border-slate-800 shadow-xl max-w-lg mx-auto mt-6">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-800 flex items-center justify-center text-cyan-400">
+                <svg class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 14.5l5-5m0 5l-5-5"/>
+                </svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-1">Nenhuma formação encontrada</h3>
+            <p class="text-sm text-slate-400 mb-5">
+                Não encontramos nenhum fenômeno com esses critérios. Tente outro termo (como "EF3", "Cirrus", "Tromba") ou restaure o catálogo.
+            </p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 text-slate-950 text-sm font-bold shadow-lg hover:brightness-110 transition-all">
+                Mostrar todas as 140 formações
+            </button>
+        </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-slate-950 border-t border-slate-800/90 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div class="flex items-center gap-2.5">
+                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-cyan-400 to-amber-500 flex items-center justify-center text-slate-950 font-extrabold text-xs">CS</div>
+                <span class="font-display font-bold text-white">Cloudys Studio</span>
+                <span class="text-xs text-slate-500">| Enciclopédia Atmosférica (140 Itens)</span>
+            </div>
+            <p class="text-xs text-slate-500">
+                Baseado no Atlas Internacional de Nuvens (OMM) e na Escala Fujita Aprimorada (EF0–EF5). Ilustrações SVG procedurais exclusivas.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Modal de Inspeção Detalhada -->
+    <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md transition-opacity" role="dialog" aria-modal="true">
+        <div id="modalContent" class="bg-slate-900 w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-700/90 animate-fade-in">
+            <!-- Ilustração Ampliada -->
+            <div class="relative">
+                <div id="modalIllustration" class="w-full h-56 sm:h-72 overflow-hidden bg-slate-950 border-b border-slate-800">
+                    <!-- SVG Ampliado -->
+                </div>
+                
+                <!-- Botão Fechar -->
+                <button onclick="closeModal()" aria-label="Fechar ficha" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white border border-slate-700 backdrop-blur-md flex items-center justify-center transition-all shadow-lg">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+
+                <!-- Badges Flutuantes -->
+                <div class="absolute bottom-4 left-4 sm:left-6 flex flex-wrap items-center gap-2">
+                    <span id="modalCategoryBadge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-md border"></span>
+                    <span id="modalCodeBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-950/80 text-cyan-300 border border-cyan-500/40 backdrop-blur-md"></span>
+                    <span id="modalNumberBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-950/75 text-slate-300 backdrop-blur-md"></span>
+                </div>
+            </div>
+
+            <!-- Corpo do Modal -->
+            <div class="p-6 sm:p-8">
+                <div class="mb-5">
+                    <h2 id="modalTitle" class="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight"></h2>
+                    <p id="modalCommonName" class="text-base sm:text-lg font-medium text-amber-400 mt-0.5"></p>
+                </div>
+
+                <!-- Especificações Técnicas -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                    <div class="p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/80">
+                        <span id="modalMetric1Label" class="block text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-1">Altitude / Intensidade</span>
+                        <span id="modalAltitude" class="text-sm font-bold text-white"></span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/80">
+                        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Composição / Mecanismo</span>
+                        <span id="modalComposition" class="text-sm font-bold text-white"></span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-800/70 border border-amber-500/30">
+                        <span class="block text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">Impacto Climático / Risco</span>
+                        <span id="modalWeatherShort" class="text-sm font-bold text-white"></span>
+                    </div>
+                </div>
+
+                <!-- Texto Explicativo -->
+                <div class="space-y-4 text-slate-300 text-sm sm:text-base leading-relaxed">
+                    <div>
+                        <h3 class="font-display font-bold text-white text-base mb-1.5 flex items-center gap-2">
+                            <span class="w-1.5 h-4 rounded-full bg-cyan-400"></span>
+                            Formação & Estrutura Física
+                        </h3>
+                        <p id="modalDescription"></p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-gradient-to-r from-slate-800/90 to-slate-800/50 border border-cyan-500/25">
+                        <h4 class="font-display font-bold text-cyan-300 text-sm mb-1 flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                            Curiosidade Científica & Diagnóstico
+                        </h4>
+                        <p id="modalTrivia" class="text-xs sm:text-sm text-slate-300"></p>
+                    </div>
+                </div>
+
+                <!-- Navegação Inferior -->
+                <div class="mt-7 pt-5 border-t border-slate-800 flex items-center justify-between gap-3">
+                    <button id="prevCloudBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors flex items-center gap-1.5">
+                        ← Anterior
+                    </button>
+                    <button onclick="closeModal()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 hover:bg-cyan-400 transition-colors">
+                        Fechar Ficha
+                    </button>
+                    <button id="nextCloudBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors flex items-center gap-1.5">
+                        Próxima →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ENCICLOPÉDIA ATMOSFÉRICA CLOUDYS STUDIO — 140 FENÔMENOS COMPLETOS
+         * Categorias exatas:
+         * - 'Nuvens Altas'
+         * - 'Nuvens Médias'
+         * - 'Nuvens Baixas'
+         * - 'Desenvolvimento Vertical'
+         * - 'Raras & Especiais'
+         * - 'Tornados & Vórtices'
+         */
+        const rawPhenomena = [
+            // =========================================================================
+            // 1. OS 10 GÊNEROS FUNDAMENTAIS + ESPÉCIES & VARIEDADES ALTAS (1 a 28)
+            // =========================================================================
+            {
+                id: 1, code: "Ci", name: "Cirrus", commonName: "Cirros (Rabos-de-Galo)",
+                category: "Nuvens Altas", metric: "6.000 – 12.000 m",
+                composition: "Cristais de gelo puros", weatherShort: "Tempo bom; anuncia frente em 24–48h",
+                shortDesc: "Filamentos brancos, delicados e fibrosos com brilho sedoso esculpidos pelos ventos da alta troposfera.",
+                fullDesc: "Os Cirrus são nuvens de alta altitude compostas inteiramente por cristais de gelo microscópicos. Devido aos ventos intensos da corrente de jato nessas altitudes, seus cristais são esticados em finas mechas brancas que lembram pinceladas.",
+                trivia: "Quando os Cirrus aumentam rapidamente e se espessam no horizonte, sinalizam a aproximação de uma frente quente ou ciclone extratropical nas próximas 24 a 36 horas.",
+                visual: { sky: "high", archetype: "cirrus", variant: 1 }
+            },
+            {
+                id: 2, code: "Cc", name: "Cirrocumulus", commonName: "Cirrocúmulos (Céu Pedrento)",
+                category: "Nuvens Altas", metric: "6.000 – 12.000 m",
+                composition: "Cristais de gelo e gotículas super-resfriadas", weatherShort: "Frio estável ou aproximação de frente",
+                shortDesc: "Camada fina de pequenos glóbulos ou ondulações brancas dispostas regularmente sem sombras próprias.",
+                fullDesc: "Formam lençóis compostos por diminutos grânulos brancos que lembram escamas de peixe ou pequenas bolas de algodão muito altas. Diferenciam-se dos Altocumulus pelo tamanho aparente menor (menores que a largura de um dedo esticado).",
+                trivia: "São relativamente raros e costumam durar pouco tempo antes de se transformarem em Cirrostratus. Marinheiros antigos associavam o 'céu escamado' à chegada de ventos.",
+                visual: { sky: "high", archetype: "cirrocumulus", variant: 1 }
+            },
+            {
+                id: 3, code: "Cs", name: "Cirrostratus", commonName: "Cirrostratos (Véu de Gelo)",
+                category: "Nuvens Altas", metric: "6.000 – 12.000 m",
+                composition: "Cristais de gelo hexagonais", weatherShort: "Chuva ou neve provável em 12–24 horas",
+                shortDesc: "Véu esbranquiçado e transparente que cobre o céu, criando frequentemente halos luminosos ao redor do Sol ou da Lua.",
+                fullDesc: "Uma cortina fina de cristais de gelo que dá ao céu um aspecto leitoso ou pálido. Não bloqueia a luz solar a ponto de impedir sombras no solo, mas refrata a luz criando fenômenos ópticos.",
+                trivia: "É a principal nuvem responsável pelo Halo Solar ou Lunar de 22 graus — um anel luminoso perfeito causado pela refração nos cristais hexagonais de gelo.",
+                visual: { sky: "high", archetype: "cirrostratus", variant: 1 }
+            },
+            {
+                id: 4, code: "Ci fib", name: "Cirrus Fibratus", commonName: "Cirros Fibrosos Retos",
+                category: "Nuvens Altas", metric: "7.000 – 12.000 m",
+                composition: "Cristais de gelo alongados", weatherShort: "Fluxo de ar laminar em altitude",
+                shortDesc: "Filamentos brancos quase retos ou levemente curvados, separados uns dos outros e sem ganchos nas pontas.",
+                fullDesc: "A espécie mais clássica de Cirrus. Os filamentos de cristais de gelo são alinhados paralelamente pela direção constante dos ventos de altitude sem turbulência severa.",
+                trivia: "Indica ventos fortes e constantes na altitude de cruzeiro dos aviões comerciais.",
+                visual: { sky: "high", archetype: "cirrus", variant: 2 }
+            },
+            {
+                id: 5, code: "Ci unc", name: "Cirrus Uncinus", commonName: "Cirros em Gancho (Vírgulas)",
+                category: "Nuvens Altas", metric: "7.000 – 12.000 m",
+                composition: "Cristais de gelo em queda", weatherShort: "Frente quente se aproximando",
+                shortDesc: "Filamentos de Cirrus terminados em um pequeno gancho ou tufo voltado para cima, parecendo vírgulas no céu.",
+                fullDesc: "A cabeça do gancho é um núcleo gerador de cristais de gelo; ao caírem, os cristais entram em camadas de vento mais lento e são arrastados para trás formando a cauda curva.",
+                trivia: "São popularmente chamados de 'rabos-de-égua' (mares' tails) na tradição náutica.",
+                visual: { sky: "high", archetype: "uncinus", variant: 1 }
+            },
+            {
+                id: 6, code: "Ci spi", name: "Cirrus Spissatus", commonName: "Cirros Densos",
+                category: "Nuvens Altas", metric: "7.000 – 13.000 m",
+                composition: "Cristais de gelo compactados", weatherShort: "Remanescente de tempestade distante",
+                shortDesc: "Manchas espessas de Cirrus que parecem acinzentadas contra o Sol, bloqueando parcialmente sua luz.",
+                fullDesc: "Muitas vezes são os restos da bigorna de um Cumulonimbus dissipado, deixando uma densa placa de cristais de gelo flutuando na alta troposfera.",
+                trivia: "Podem persistir por centenas de quilômetros depois que a tempestade que os gerou já desapareceu.",
+                visual: { sky: "high", archetype: "spissatus", variant: 1 }
+            },
+            {
+                id: 7, code: "Ci cas", name: "Cirrus Castellanus", commonName: "Cirros em Torres de Castelo",
+                category: "Nuvens Altas", metric: "6.500 – 11.500 m",
+                composition: "Cristais de gelo convectivos", weatherShort: "Instabilidade térmica na alta troposfera",
+                shortDesc: "Cirros densos que exibem pequenas torres ou torretas alinhadas em uma base comum.",
+                fullDesc: "Indicam que mesmo nas altitudes gélidas da alta troposfera existem correntes convectivas ascendentes capazes de erguer torres de cristais de gelo.",
+                trivia: "Vista contra o Sol, a base dessas pequenas torres apresenta sombreamento acinzentado distinto.",
+                visual: { sky: "high", archetype: "castellanus", variant: 1 }
+            },
+            {
+                id: 8, code: "Ci flo", name: "Cirrus Floccus", commonName: "Cirros em Tufos de Lã",
+                category: "Nuvens Altas", metric: "6.500 – 11.500 m",
+                composition: "Cristais de gelo", weatherShort: "Instabilidade moderada em altitude",
+                shortDesc: "Pequenos tufos arredondados com bases rasgadas que frequentemente deixam cair trilhas de gelo (virga).",
+                fullDesc: "Cada elemento individual parece um pequeno tufo de algodão isolado que se desfaz na parte inferior em finos rastros inclinados.",
+                trivia: "Frequentemente evoluem a partir da dissipação de Cirrus Castellanus.",
+                visual: { sky: "high", archetype: "floccus", variant: 1 }
+            },
+            {
+                id: 9, code: "Ci int", name: "Cirrus Intortus", commonName: "Cirros Entrelaçados",
+                category: "Nuvens Altas", metric: "6.500 – 12.000 m",
+                composition: "Cristais de gelo", weatherShort: "Cisalhamento variável dos ventos altos",
+                shortDesc: "Variedade de Cirrus cujos filamentos são irregularmente curvados e parecem emaranhados de forma caótica.",
+                fullDesc: "Ocorre quando correntes de vento em diferentes direções torcem e entrelaçam as mechas de gelo como fios de lã emaranhados.",
+                trivia: "O termo latino 'intortus' significa literalmente 'torcido' ou 'entrelaçado'.",
+                visual: { sky: "high", archetype: "intortus", variant: 1 }
+            },
+            {
+                id: 10, code: "Ci ver", name: "Cirrus Vertebratus", commonName: "Cirros Espinha-de-Peixe",
+                category: "Nuvens Altas", metric: "7.000 – 12.000 m",
+                composition: "Cristais de gelo", weatherShort: "Ondas de vento transversais em altitude",
+                shortDesc: "Filamentos dispostos de maneira a lembrar vértebras, costelas ou a espinha dorsal de um peixe.",
+                fullDesc: "Uma coluna central de cristais de gelo apresenta ramificações laterais quase simétricas esculpidas por ondas perpendiculares ao fluxo do vento.",
+                trivia: "É uma das variedades mais fotogênicas e simétricas da alta atmosfera.",
+                visual: { sky: "high", archetype: "vertebratus", variant: 1 }
+            },
+            {
+                id: 11, code: "Ci rad", name: "Cirrus Radiatus", commonName: "Cirros Convergentes",
+                category: "Nuvens Altas", metric: "7.000 – 12.000 m",
+                composition: "Cristais de gelo", weatherShort: "Corrente de jato alinhada",
+                shortDesc: "Faixas paralelas de Cirrus que, por efeito de perspectiva, parecem convergir para um ponto no horizonte.",
+                fullDesc: "Embora sejam perfeitamente paralelas na atmosfera, a perspectiva faz com que pareçam irradiar de um único ponto de fuga (ponto radiante).",
+                trivia: "Permite visualizar diretamente a direção exata dos ventos de altitude.",
+                visual: { sky: "high", archetype: "radiatus", variant: 1 }
+            },
+            {
+                id: 12, code: "Ci dup", name: "Cirrus Duplicatus", commonName: "Cirros em Camadas Duplas",
+                category: "Nuvens Altas", metric: "6.500 – 12.000 m",
+                composition: "Cristais de gelo", weatherShort: "Múltiplas camadas de umidade alta",
+                shortDesc: "Filamentos de Cirrus dispostos em dois ou mais níveis sobrepostos próximos um do outro.",
+                fullDesc: "As camadas superiores e inferiores podem ter orientações ligeiramente diferentes conforme a variação do vento com a altitude.",
+                trivia: "Ao pôr do sol, a camada superior permanece iluminada por mais tempo que a inferior.",
+                visual: { sky: "high", archetype: "duplicatus", variant: 1 }
+            },
+            {
+                id: 13, code: "Cc str", name: "Cirrocumulus Stratiformis", commonName: "Cirrocúmulos em Lençol",
+                category: "Nuvens Altas", metric: "6.000 – 11.000 m",
+                composition: "Cristais de gelo", weatherShort: "Estabilidade relativa na alta troposfera",
+                shortDesc: "Extenso lençol fino de minúsculos glóbulos de gelo cobrindo grande parte do céu.",
+                fullDesc: "Forma um tapete delicado e contínuo de pequenos grânulos brancos uniformes, às vezes apresentando pequenas frestas.",
+                trivia: "É a espécie mais comum do gênero Cirrocumulus.",
+                visual: { sky: "high", archetype: "cirrocumulus", variant: 2 }
+            },
+            {
+                id: 14, code: "Cc len", name: "Cirrocumulus Lenticularis", commonName: "Cirrocúmulos Lenticulares",
+                category: "Nuvens Altas", metric: "7.000 – 12.000 m",
+                composition: "Cristais de gelo", weatherShort: "Ondas de montanha em grande altitude",
+                shortDesc: "Manchas muito altas e lisas em formato de lente ou amêndoa com bordas bem definidas.",
+                fullDesc: "Criadas por ondas orográficas que atingem a alta troposfera sobre grandes cordilheiras, frequentemente exibindo iridescência pastel.",
+                trivia: "Podem exibir cores suaves de rosa e verde-água quando próximas ao Sol.",
+                visual: { sky: "high", archetype: "lenticularis", variant: 2 }
+            },
+            {
+                id: 15, code: "Cc cas", name: "Cirrocumulus Castellanus", commonName: "Cirrocúmulos em Ameias",
+                category: "Nuvens Altas", metric: "6.500 – 11.000 m",
+                composition: "Cristais de gelo", weatherShort: "Instabilidade convectiva alta",
+                shortDesc: "Diminutos glóbulos altos dos quais emergem pequenas torres verticais alinhadas.",
+                fullDesc: "Sinaliza bolsas de ar instável em altitudes elevadas, com pequenas protuberâncias cumuliformes brotando de uma base fina.",
+                trivia: "Suas torres individuais são minúsculas comparadas às do Altocumulus Castellanus.",
+                visual: { sky: "high", archetype: "castellanus", variant: 2 }
+            },
+            {
+                id: 16, code: "Cc flo", name: "Cirrocumulus Floccus", commonName: "Cirrocúmulos em Flocos",
+                category: "Nuvens Altas", metric: "6.500 – 11.000 m",
+                composition: "Cristais de gelo", weatherShort: "Atmosfera alta ligeiramente instável",
+                shortDesc: "Pequeníssimos tufos brancos dispersos com bases ligeiramente desfiadas.",
+                fullDesc: "Resulta frequentemente da fragmentação de Cirrocumulus Castellanus quando a base comum evapora.",
+                trivia: "Parecem flocos de neve suspensos muito acima do solo.",
+                visual: { sky: "high", archetype: "floccus", variant: 2 }
+            },
+            {
+                id: 17, code: "Cc und", name: "Cirrocumulus Undulatus", commonName: "Cirrocúmulos Ondulados",
+                category: "Nuvens Altas", metric: "6.000 – 11.000 m",
+                composition: "Cristais de gelo", weatherShort: "Ondulações de cisalhamento alto",
+                shortDesc: "Camada de diminutos glóbulos organizados em ondas paralelas regulares no céu alto.",
+                fullDesc: "As ondas são esculpidas pelo atrito entre duas camadas de ar em movimento na alta troposfera.",
+                trivia: "Cria o clássico padrão de 'areia ondulada da praia' em altíssima altitude.",
+                visual: { sky: "high", archetype: "undulatus", variant: 2 }
+            },
+            {
+                id: 18, code: "Cc lac", name: "Cirrocumulus Lacunosus", commonName: "Cirrocúmulos em Rede (Favo)",
+                category: "Nuvens Altas", metric: "6.000 – 11.000 m",
+                composition: "Cristais de gelo", weatherShort: "Correntes descendentes localizadas altas",
+                shortDesc: "Camada fina perfurada por buracos redondos muito regulares com bordas desfiadas, parecendo uma rede ou favo de mel.",
+                fullDesc: "Forma-se quando pequenas bolsas de ar frio afundam através de uma fina camada de Cirrocumulus, evaporando o gelo em círculos.",
+                trivia: "É uma das variedades mais raras e geométricas observadas na atmosfera.",
+                visual: { sky: "high", archetype: "lacunosus", variant: 1 }
+            },
+            {
+                id: 19, code: "Cs fib", name: "Cirrostratus Fibratus", commonName: "Cirrostratos Estriados",
+                category: "Nuvens Altas", metric: "6.500 – 12.000 m",
+                composition: "Cristais de gelo", weatherShort: "Frente quente em aproximação",
+                shortDesc: "Véu fibroso fino que cobre o céu mostrando estrias paralelas sutis de cristais de gelo.",
+                fullDesc: "Frequentemente evolui a partir da fusão de Cirrus Fibratus à medida que uma frente quente avança e umedece a alta atmosfera.",
+                trivia: "Produz halos solares e parélios (cães-do-sol) com grande nitidez.",
+                visual: { sky: "high", archetype: "cirrostratus", variant: 2 }
+            },
+            {
+                id: 20, code: "Cs neb", name: "Cirrostratus Nebulosus", commonName: "Cirrostratos Nebulosos",
+                category: "Nuvens Altas", metric: "6.500 – 12.000 m",
+                composition: "Cristais de gelo finos", weatherShort: "Chuva prevista nas próximas 12–24h",
+                shortDesc: "Véu contínuo, perfeitamente liso e sem estrutura visível que dá ao céu uma aparência leitosa.",
+                fullDesc: "Tão uniforme que às vezes sua presença só é notada pela redução suave do azul do céu ou pelo surgimento de um halo ao redor do Sol.",
+                trivia: "O termo 'nebulosus' refere-se ao seu aspecto semelhante a uma neblina de altitude.",
+                visual: { sky: "high", archetype: "nebulosus", variant: 2 }
+            },
+
+            // =========================================================================
+            // 2. NUVENS MÉDIAS: ALTOCUMULUS & ALTOSTRATUS (21 a 42)
+            // =========================================================================
+            {
+                id: 21, code: "Ac", name: "Altocumulus", commonName: "Altocúmulos (Carneirinhos)",
+                category: "Nuvens Médias", metric: "2.000 – 7.000 m",
+                composition: "Gotículas de água e cristais de gelo", weatherShort: "Tempo ameno; instabilidade se surgir de manhã",
+                shortDesc: "Massas arredondadas, rolos ou mosaicos de nuvens brancas e cinzentas com sombreamento evidente.",
+                fullDesc: "Compostos principalmente por gotículas de água super-resfriada, os Altocumulus apresentam elementos maiores que os Cirrocumulus e exibem áreas sombreadas.",
+                trivia: "Se surgirem em uma manhã quente e úmida de verão, são um forte indício meteorológico de que tempestades de fim de tarde podem se desenvolver.",
+                visual: { sky: "mid", archetype: "altocumulus", variant: 1 }
+            },
+            {
+                id: 22, code: "As", name: "Altostratus", commonName: "Altostratos (Cortina Cinzenta)",
+                category: "Nuvens Médias", metric: "2.000 – 7.000 m",
+                composition: "Gotículas de água e cristais de gelo", weatherShort: "Chuva contínua se aproximando",
+                shortDesc: "Lençol uniforme cinza ou azulado que cobre todo o céu, deixando o Sol visível apenas como através de um vidro fosco.",
+                fullDesc: "Camada extensa que ocupa grandes áreas do céu. O Altostratus é espesso o suficiente para apagar as sombras dos objetos no chão, fazendo o Sol parecer um disco pálido.",
+                trivia: "Frequentemente antecede frentes quentes e costuma engrossar até se transformar em Nimbostratus.",
+                visual: { sky: "mid", archetype: "altostratus", variant: 1 }
+            },
+            {
+                id: 23, code: "Ac str", name: "Altocumulus Stratiformis", commonName: "Altocúmulos em Manto",
+                category: "Nuvens Médias", metric: "2.000 – 6.500 m",
+                composition: "Gotículas de água", weatherShort: "Tempo estável ou ligeiramente nublado",
+                shortDesc: "Extensa camada plana composta por centenas de elementos arredondados ou seixos alinhados.",
+                fullDesc: "É a espécie mais frequente de Altocumulus, podendo estender-se por centenas de quilômetros como um pavimento de pedras brancas e cinzas.",
+                trivia: "Ao amanhecer ou entardecer, reflete tons vibrantes de laranja e magenta em toda a abóbada celeste.",
+                visual: { sky: "mid", archetype: "altocumulus", variant: 2 }
+            },
+            {
+                id: 24, code: "Ac len", name: "Altocumulus Lenticularis", commonName: "Nuvem Lenticular (Disco Voador)",
+                category: "Nuvens Médias", metric: "2.000 – 7.000 m",
+                composition: "Gotículas de água super-resfriada", weatherShort: "Ventos fortes em altitude e ondas de montanha",
+                shortDesc: "Nuvens estacionárias lisas em formato de lente ou disco voador que se formam sobre montanhas.",
+                fullDesc: "Quando ventos fortes e úmidos sopram sobre montanhas, criam ondas estacionárias na atmosfera. No topo dessas ondas, o ar esfria e condensa formando uma nuvem perfeitamente esculpida que permanece parada no mesmo lugar.",
+                trivia: "Devido à sua simetria aerodinâmica, são a explicação natural mais comum para avistamentos históricos de OVNIs.",
+                visual: { sky: "mid", archetype: "lenticularis", variant: 1 }
+            },
+            {
+                id: 25, code: "Ac cas", name: "Altocumulus Castellanus", commonName: "Altocúmulos Torres de Castelo",
+                category: "Nuvens Médias", metric: "2.500 – 6.500 m",
+                composition: "Gotículas de água e gelo", weatherShort: "Trovoadas prováveis nas próximas horas",
+                shortDesc: "Nuvens médias que apresentam pequenas torres verticais alinhadas em uma base comum, lembrando ameias de castelo.",
+                fullDesc: "Indica a presença de ar instável nos níveis médios da atmosfera, mesmo quando o ar próximo ao solo ainda parece calmo e estável.",
+                trivia: "Meteorologistas consideram o Altocumulus Castellanus um dos sinais mais confiáveis de tempestades de fim de tarde.",
+                visual: { sky: "mid", archetype: "castellanus", variant: 3 }
+            },
+            {
+                id: 26, code: "Ac flo", name: "Altocumulus Floccus", commonName: "Altocúmulos em Tufos",
+                category: "Nuvens Médias", metric: "2.500 – 6.500 m",
+                composition: "Gotículas de água super-resfriada", weatherShort: "Instabilidade na média troposfera",
+                shortDesc: "Pequenos tufos cumuliformes médios com bases rasgadas, frequentemente acompanhados por trilhas de Virga abaixo.",
+                fullDesc: "Cada elemento individual parece um pequeno tufo de algodão que se desfaz na base em finos rastros de precipitação em evaporação.",
+                trivia: "Geralmente surge quando a base comum de um Altocumulus Castellanus se dissipa.",
+                visual: { sky: "mid", archetype: "floccus", variant: 3 }
+            },
+            {
+                id: 27, code: "Ac vol", name: "Altocumulus Volutus", commonName: "Altocúmulo Rolo de Altitude",
+                category: "Nuvens Médias", metric: "2.000 – 5.500 m",
+                composition: "Gotículas de água", weatherShort: "Cisalhamento ou onda atmosférica média",
+                shortDesc: "Massa tubular longa e horizontal na média troposfera que gira lentamente em torno de seu eixo.",
+                fullDesc: "Espécie oficializada pela OMM em 2017, representa um rolo isolado de nuvem formado por ondas atmosféricas ou frentes de brisa em altitude média.",
+                trivia: "É a versão de média altitude das famosas nuvens-rolo costeiras.",
+                visual: { sky: "mid", archetype: "roll", variant: 2 }
+            },
+            {
+                id: 28, code: "Ac tra", name: "Altocumulus Translucidus", commonName: "Altocúmulos Translúcidos",
+                category: "Nuvens Médias", metric: "2.000 – 6.000 m",
+                composition: "Gotículas de água", weatherShort: "Tempo nublado suave sem chuva",
+                shortDesc: "Camada de Altocumulus fina o suficiente para revelar exatamente a posição do Sol ou da Lua através dela.",
+                fullDesc: "A luz atravessa as partes mais finas da camada sem revelar frestas de céu azul limpo, iluminando suavemente o ambiente.",
+                trivia: "Frequentemente produz belas coroas coloridas ao redor da Lua cheia.",
+                visual: { sky: "mid", archetype: "translucidus", variant: 1 }
+            },
+            {
+                id: 29, code: "Ac per", name: "Altocumulus Perlucidus", commonName: "Altocúmulos com Frestas",
+                category: "Nuvens Médias", metric: "2.000 – 6.000 m",
+                composition: "Gotículas de água", weatherShort: "Tempo parcialmente nublado estável",
+                shortDesc: "Extenso lençol de nuvens médias repleto de pequenas aberturas que permitem ver o céu azul acima.",
+                fullDesc: "Forma um padrão rendado onde pequenas janelas de céu limpo se distribuem regularmente entre os glóbulos de nuvem.",
+                trivia: "Ao pôr do sol, os raios atravessam essas frestas criando feixes crepusculares.",
+                visual: { sky: "mid", archetype: "perlucidus", variant: 1 }
+            },
+            {
+                id: 30, code: "Ac opa", name: "Altocumulus Opacus", commonName: "Altocúmulos Opacos",
+                category: "Nuvens Médias", metric: "2.000 – 5.500 m",
+                composition: "Gotículas de água densas", weatherShort: "Dia fechado cinzento",
+                shortDesc: "Camada densa e espessa de Altocumulus que bloqueia completamente o Sol ou a Lua.",
+                fullDesc: "A espessura da camada impede que se saiba em que posição do céu o Sol se encontra, dando tons de cinza profundo à base.",
+                trivia: "Contrasta fortemente com a variedade Translucidus.",
+                visual: { sky: "mid", archetype: "opacus", variant: 1 }
+            },
+            {
+                id: 31, code: "Ac dup", name: "Altocumulus Duplicatus", commonName: "Altocúmulos Sobrepostos",
+                category: "Nuvens Médias", metric: "2.500 – 6.500 m",
+                composition: "Gotículas de água e gelo", weatherShort: "Múltiplas camadas úmidas",
+                shortDesc: "Dois ou mais lençóis de Altocumulus sobrepostos em altitudes ligeiramente diferentes.",
+                fullDesc: "A camada superior projeta sombras sobre a camada inferior, criando um efeito tridimensional profundo no céu.",
+                trivia: "Muito comum quando massas de ar distintas deslizam umas sobre as outras.",
+                visual: { sky: "mid", archetype: "duplicatus", variant: 2 }
+            },
+            {
+                id: 32, code: "Ac und", name: "Altocumulus Undulatus", commonName: "Altocúmulos Ondulados",
+                category: "Nuvens Médias", metric: "2.000 – 6.000 m",
+                composition: "Gotículas de água", weatherShort: "Ondas de gravidade atmosféricas",
+                shortDesc: "Elementos de Altocumulus organizados em faixas ou ondas paralelas regulares pelo céu.",
+                fullDesc: "Causados por ondas atmosféricas que se propagam na interface entre duas camadas de ar com temperaturas e velocidades diferentes.",
+                trivia: "É uma das variedades mais fotogênicas, cobrindo o céu como costelas regulares.",
+                visual: { sky: "mid", archetype: "undulatus", variant: 1 }
+            },
+            {
+                id: 33, code: "Ac rad", name: "Altocumulus Radiatus", commonName: "Altocúmulos em Bandas Convergentes",
+                category: "Nuvens Médias", metric: "2.000 – 6.000 m",
+                composition: "Gotículas de água", weatherShort: "Ventos constantes na média troposfera",
+                shortDesc: "Faixas paralelas de Altocumulus que parecem convergir para um ponto no horizonte por perspectiva.",
+                fullDesc: "Alinham-se com o cisalhamento do vento na média altitude, criando longas avenidas paralelas de glóbulos nublados.",
+                trivia: "O ponto de convergência aponta diretamente para a direção do fluxo de ar médio.",
+                visual: { sky: "mid", archetype: "radiatus", variant: 2 }
+            },
+            {
+                id: 34, code: "Ac lac", name: "Altocumulus Lacunosus", commonName: "Altocúmulos em Favo de Mel",
+                category: "Nuvens Médias", metric: "2.500 – 6.000 m",
+                composition: "Gotículas de água", weatherShort: "Instabilidade com subsidência local",
+                shortDesc: "Camada média perfurada por aberturas arredondadas regulares com bordas desfiadas.",
+                fullDesc: "Bolsões de ar descendente perfuram a camada nublada formando um padrão semelhante a uma rede ou queijo suíço.",
+                trivia: "Dura pouco tempo antes de se dissipar ou se fechar novamente.",
+                visual: { sky: "mid", archetype: "lacunosus", variant: 2 }
+            },
+            {
+                id: 35, code: "As tra", name: "Altostratus Translucidus", commonName: "Altostratos Translúcidos",
+                category: "Nuvens Médias", metric: "2.500 – 6.500 m",
+                composition: "Gotículas de água e gelo", weatherShort: "Aproximação gradual de frente",
+                shortDesc: "Cortina cinzenta uniforme através da qual o Sol ainda brilha como uma mancha difusa sem sombras no solo.",
+                fullDesc: "Estágio inicial do espessamento de um Cirrostratus à medida que o ar úmido sobe em grande escala.",
+                trivia: "Não gera halos solares como o Cirrostratus, apenas um brilho difuso.",
+                visual: { sky: "mid", archetype: "altostratus", variant: 2 }
+            },
+            {
+                id: 36, code: "As opa", name: "Altostratus Opacus", commonName: "Altostratos Opacos",
+                category: "Nuvens Médias", metric: "2.000 – 5.500 m",
+                composition: "Gotículas de água e neve", weatherShort: "Chuva contínua iminente",
+                shortDesc: "Lençol espesso e escuro de Altostratus que oculta totalmente o Sol, anunciando precipitação próxima.",
+                fullDesc: "Representa a transição direta para o Nimbostratus quando a base da nuvem desce e começa a precipitar.",
+                trivia: "Deixa o dia com iluminação cinzenta uniforme e melancólica.",
+                visual: { sky: "mid", archetype: "opacus", variant: 2 }
+            },
+            {
+                id: 37, code: "As dup", name: "Altostratus Duplicatus", commonName: "Altostratos em Duas Camadas",
+                category: "Nuvens Médias", metric: "2.500 – 6.500 m",
+                composition: "Gotículas de água e cristais", weatherShort: "Sistema frontal complexo",
+                shortDesc: "Dois lençóis sobrepostos de Altostratus separados por uma fina camada de ar mais seco.",
+                fullDesc: "Frequentemente observado em frentes oclusas onde múltiplas massas de ar são empurradas para cima.",
+                trivia: "Cria faixas de diferentes tonalidades de cinza no céu.",
+                visual: { sky: "mid", archetype: "duplicatus", variant: 3 }
+            },
+            {
+                id: 38, code: "As und", name: "Altostratus Undulatus", commonName: "Altostratos Ondulados",
+                category: "Nuvens Médias", metric: "2.000 – 6.000 m",
+                composition: "Gotículas de água", weatherShort: "Ondas atmosféricas em camada frontal",
+                shortDesc: "Lençol de Altostratus exibindo ondulações largas e suaves em sua base.",
+                fullDesc: "Ondas de gravidade moldam a superfície inferior da cortina cinzenta antes da chegada da chuva.",
+                trivia: "Indica cisalhamento de vento significativo na média troposfera.",
+                visual: { sky: "mid", archetype: "undulatus", variant: 3 }
+            },
+            {
+                id: 39, code: "As rad", name: "Altostratus Radiatus", commonName: "Altostratos em Faixas",
+                category: "Nuvens Médias", metric: "2.500 – 6.000 m",
+                composition: "Gotículas de água e gelo", weatherShort: "Ventos fortes frontais",
+                shortDesc: "Cortina de Altostratus organizada em longas bandas paralelas que convergem no horizonte.",
+                fullDesc: "O fluxo intenso de ar organiza a umidade frontal em longas faixas alinhadas com o vento.",
+                trivia: "Menos comum que o Altocumulus Radiatus.",
+                visual: { sky: "mid", archetype: "radiatus", variant: 3 }
+            },
+
+            // =========================================================================
+            // 3. NUVENS BAIXAS: STRATUS, STRATOCUMULUS, NIMBOSTRATUS & NEVOEIROS (40 a 63)
+            // =========================================================================
+            {
+                id: 40, code: "St", name: "Stratus", commonName: "Estratos (Neblina Elevada)",
+                category: "Nuvens Baixas", metric: "0 – 2.000 m",
+                composition: "Gotículas de água microscópicas", weatherShort: "Tempo nublado, garoa fina ou neblina",
+                shortDesc: "Camada baixa, cinzenta e uniforme que lembra nevoeiro suspenso acima do solo, produzindo chuvisco leve.",
+                fullDesc: "São as nuvens mais baixas da atmosfera. Quando tocam o chão, recebem o nome de nevoeiro. Formam um teto cinzento homogêneo que bloqueia o Sol.",
+                trivia: "Costumam se formar pelo resfriamento noturno do ar próximo à superfície e dissipam-se com o Sol da manhã.",
+                visual: { sky: "low", archetype: "stratus", variant: 1 }
+            },
+            {
+                id: 41, code: "Sc", name: "Stratocumulus", commonName: "Estratocúmulos (Rolos Baixos)",
+                category: "Nuvens Baixas", metric: "500 – 2.000 m",
+                composition: "Gotículas de água líquida", weatherShort: "Tempo seco ou garoa ocasional",
+                shortDesc: "Bancos ou lençóis baixos de massas arredondadas, rolos cinzentos e esbranquiçados com frestas de céu azul.",
+                fullDesc: "É o tipo de nuvem mais comum sobre os oceanos e áreas costeiras do planeta. Combina camadas (Stratus) com aglomerados convectivos suaves.",
+                trivia: "Apesar da aparência às vezes escura na base, raramente produzem chuva significativa.",
+                visual: { sky: "low", archetype: "stratocumulus", variant: 1 }
+            },
+            {
+                id: 42, code: "Ns", name: "Nimbostratus", commonName: "Nimbostratos (Nuvem de Chuva Contínua)",
+                category: "Nuvens Baixas", metric: "500 – 5.500 m",
+                composition: "Gotículas de água, gotas de chuva e neve", weatherShort: "Chuva ou neve moderada e prolongada",
+                shortDesc: "Camada espessa, escura e sem forma definida que bloqueia completamente o Sol e traz precipitação contínua.",
+                fullDesc: "O termo 'Nimbus' significa chuva em latim. O Nimbostratus é uma massa cinza-escura muito densa que produz chuva constante por horas sem trovões.",
+                trivia: "Abaixo da base principal frequentemente surgem farrapos escuros de nuvens baixas (Pannus).",
+                visual: { sky: "storm", archetype: "nimbostratus", variant: 1 }
+            },
+            {
+                id: 43, code: "St neb", name: "Stratus Nebulosus", commonName: "Estratos Nebulosos",
+                category: "Nuvens Baixas", metric: "100 – 1.500 m",
+                composition: "Gotículas de água finas", weatherShort: "Garoa persistente e visibilidade reduzida",
+                shortDesc: "Véu baixo, cinza e perfeitamente uniforme sem nenhum contorno ou detalhe estrutural.",
+                fullDesc: "Forma-se quando uma camada de ar úmido próximo ao solo resfria lentamente sem turbulência, gerando um teto homogêneo.",
+                trivia: "É a espécie mais comum do gênero Stratus em dias frios e úmidos.",
+                visual: { sky: "low", archetype: "nebulosus", variant: 1 }
+            },
+            {
+                id: 44, code: "St fra", name: "Stratus Fractus", commonName: "Estratos Fragmentados (Scud)",
+                category: "Nuvens Baixas", metric: "100 – 1.200 m",
+                composition: "Gotículas de água", weatherShort: "Umidade alta durante ou após chuva",
+                shortDesc: "Farrapos irregulares e rasgados de nuvens baixas que parecem fumaça desfiada movendo-se rápido.",
+                fullDesc: "Surgem pela condensação do ar saturado pela evaporação da chuva recém-caída ou pelo atrito do vento sobre colinas.",
+                trivia: "Quando correm sob tempestades, são chamados de 'scud clouds' e às vezes confundidos com funis.",
+                visual: { sky: "low", archetype: "fractus", variant: 1 }
+            },
+            {
+                id: 45, code: "St opa", name: "Stratus Opacus", commonName: "Estratos Opacos",
+                category: "Nuvens Baixas", metric: "200 – 1.800 m",
+                composition: "Gotículas de água densas", weatherShort: "Dia fechado cinza-chumbo",
+                shortDesc: "Camada baixa e espessa de Stratus que esconde completamente o disco solar.",
+                fullDesc: "Apresenta uma base escura e uniforme que absorve grande parte da luminosidade diurna.",
+                trivia: "Frequentemente associado a frentes frias lentas ou brisas marítimas úmidas.",
+                visual: { sky: "low", archetype: "opacus", variant: 3 }
+            },
+            {
+                id: 46, code: "St tra", name: "Stratus Translucidus", commonName: "Estratos Translúcidos",
+                category: "Nuvens Baixas", metric: "200 – 1.800 m",
+                composition: "Gotículas de água", weatherShort: "Dissipação gradual da neblina",
+                shortDesc: "Camada baixa fina o suficiente para deixar ver o contorno do Sol ou da Lua.",
+                fullDesc: "Costuma aparecer no meio da manhã quando o calor solar começa a evaporar o nevoeiro elevado.",
+                trivia: "Indica que o céu azul provavelmente aparecerá em poucas horas.",
+                visual: { sky: "low", archetype: "translucidus", variant: 2 }
+            },
+            {
+                id: 47, code: "St und", name: "Stratus Undulatus", commonName: "Estratos Ondulados",
+                category: "Nuvens Baixas", metric: "300 – 1.800 m",
+                composition: "Gotículas de água", weatherShort: "Cisalhamento leve na camada limite",
+                shortDesc: "Camada baixa de Stratus mostrando ondulações suaves e paralelas em sua base.",
+                fullDesc: "Ocorre raramente quando o vento acima da camada de Stratus cria ondas suaves na interface.",
+                trivia: "Dá uma textura sutil ao teto cinzento baixo.",
+                visual: { sky: "low", archetype: "undulatus", variant: 4 }
+            },
+            {
+                id: 48, code: "Sc str", name: "Stratocumulus Stratiformis", commonName: "Estratocúmulos em Camada",
+                category: "Nuvens Baixas", metric: "600 – 2.000 m",
+                composition: "Gotículas de água", weatherShort: "Tempo seco e ameno",
+                shortDesc: "Extenso manto baixo de rolos ou massas arredondadas cobrindo grande parte do céu.",
+                fullDesc: "A espécie mais comum de Stratocumulus, formando vastos campos nublados sobre continentes e oceanos.",
+                trivia: "Fundamental para o balanço térmico da Terra por refletir muita radiação solar.",
+                visual: { sky: "low", archetype: "stratocumulus", variant: 2 }
+            },
+            {
+                id: 49, code: "Sc len", name: "Stratocumulus Lenticularis", commonName: "Estratocúmulo Lenticular Baixo",
+                category: "Nuvens Baixas", metric: "800 – 2.000 m",
+                composition: "Gotículas de água", weatherShort: "Ventos fortes sobre colinas",
+                shortDesc: "Nuvem baixa em forma de lente alongada formada por ondas de ar sobre morros ou serras.",
+                fullDesc: "Semelhante ao Altocumulus Lenticularis, mas ocorre em altitudes menores sobre elevações costeiras ou serras baixas.",
+                trivia: "Permanece estacionária enquanto o vento atravessa sua estrutura.",
+                visual: { sky: "low", archetype: "lenticularis", variant: 3 }
+            },
+            {
+                id: 50, code: "Sc cas", name: "Stratocumulus Castellanus", commonName: "Estratocúmulos em Torres",
+                category: "Nuvens Baixas", metric: "800 – 2.000 m",
+                composition: "Gotículas de água", weatherShort: "Instabilidade baixa; evolução para Cumulus",
+                shortDesc: "Camada baixa da qual brotam pequenas torres cumuliformes alinhadas.",
+                fullDesc: "Mostra que o aquecimento está começando a romper a inversão térmica baixa, permitindo convecção.",
+                trivia: "Pode evoluir rapidamente para Cumulus Congestus.",
+                visual: { sky: "low", archetype: "castellanus", variant: 4 }
+            },
+            {
+                id: 51, code: "Sc vol", name: "Stratocumulus Volutus", commonName: "Estratocúmulo Rolo Baixo",
+                category: "Nuvens Baixas", metric: "400 – 1.800 m",
+                composition: "Gotículas de água", weatherShort: "Brisa marítima ou frente de rajada",
+                shortDesc: "Tubo horizontal comprido e isolado que gira lentamente em baixa altitude.",
+                fullDesc: "Inclui fenômenos como a Morning Glory e roll clouds desacopladas de tempestades.",
+                trivia: "Um dos visuais mais impressionantes para observadores no solo.",
+                visual: { sky: "low", archetype: "roll", variant: 1 }
+            },
+            {
+                id: 52, code: "Sc flo", name: "Stratocumulus Floccus", commonName: "Estratocúmulos em Tufos Baixos",
+                category: "Nuvens Baixas", metric: "700 – 2.000 m",
+                composition: "Gotículas de água", weatherShort: "Convecção fraca dispersa",
+                shortDesc: "Tufos baixos e dispersos com bases irregulares.",
+                fullDesc: "Surgem pela fragmentação de camadas baixas instáveis.",
+                trivia: "Espécie oficializada pelo Atlas OMM.",
+                visual: { sky: "low", archetype: "floccus", variant: 4 }
+            },
+            {
+                id: 53, code: "Sc per", name: "Stratocumulus Perlucidus", commonName: "Estratocúmulos com Frestas",
+                category: "Nuvens Baixas", metric: "600 – 2.000 m",
+                composition: "Gotículas de água", weatherShort: "Tempo parcialmente nublado agradável",
+                shortDesc: "Lençol baixo com pequenas aberturas regulares que revelam o azul do céu.",
+                fullDesc: "Permite a passagem de feixes de luz solar entre as massas baixas.",
+                trivia: "Muito comum no fim da tarde após a dissipação dos Cumulus diurnos.",
+                visual: { sky: "low", archetype: "perlucidus", variant: 2 }
+            },
+            {
+                id: 54, code: "Sc opa", name: "Stratocumulus Opacus", commonName: "Estratocúmulos Opacos",
+                category: "Nuvens Baixas", metric: "500 – 1.800 m",
+                composition: "Gotículas de água densas", weatherShort: "Céu encoberto sem chuva forte",
+                shortDesc: "Camada baixa muito espessa que bloqueia totalmente o Sol, exibindo bases cinza-escuras onduladas.",
+                fullDesc: "Cobre todo o céu com rolos densos e sombreados.",
+                trivia: "Frequente em cidades litorâneas durante o inverno.",
+                visual: { sky: "low", archetype: "opacus", variant: 4 }
+            },
+            {
+                id: 55, code: "Sc und", name: "Stratocumulus Undulatus", commonName: "Estratocúmulos Ondulados",
+                category: "Nuvens Baixas", metric: "600 – 2.000 m",
+                composition: "Gotículas de água", weatherShort: "Ondas de vento na baixa troposfera",
+                shortDesc: "Rolos baixos alinhados em ondas paralelas regulares por todo o horizonte.",
+                fullDesc: "Ondas atmosféricas baixas moldam a camada em faixas contínuas.",
+                trivia: "Muito comum sobre planícies e oceanos.",
+                visual: { sky: "low", archetype: "undulatus", variant: 5 }
+            },
+            {
+                id: 56, code: "Sc rad", name: "Stratocumulus Radiatus", commonName: "Estratocúmulos em Ruas",
+                category: "Nuvens Baixas", metric: "600 – 2.000 m",
+                composition: "Gotículas de água", weatherShort: "Ventos alísios ou constantes",
+                shortDesc: "Faixas baixas paralelas que parecem convergir no horizonte.",
+                fullDesc: "Formam longas avenidas paralelas alinhadas com o vento predominante.",
+                trivia: "Muito observadas em imagens de satélite sobre os oceanos tropicais.",
+                visual: { sky: "low", archetype: "radiatus", variant: 4 }
+            },
+            {
+                id: 57, code: "Sc dup", name: "Stratocumulus Duplicatus", commonName: "Estratocúmulos Duplos",
+                category: "Nuvens Baixas", metric: "600 – 2.200 m",
+                composition: "Gotículas de água", weatherShort: "Inversões térmicas múltiplas",
+                shortDesc: "Duas camadas baixas de Stratocumulus sobrepostas em níveis próximos.",
+                fullDesc: "Ocorre quando há duas camadas de inversão térmica na baixa troposfera.",
+                trivia: "A camada superior cria sombras dramáticas sobre a inferior.",
+                visual: { sky: "low", archetype: "duplicatus", variant: 4 }
+            },
+            {
+                id: 58, code: "Sc lac", name: "Stratocumulus Lacunosus", commonName: "Estratocúmulos em Rede",
+                category: "Nuvens Baixas", metric: "700 – 2.000 m",
+                composition: "Gotículas de água", weatherShort: "Correntes descendentes baixas",
+                shortDesc: "Camada baixa perfurada por aberturas arredondadas regulares.",
+                fullDesc: "Rara variedade em que pequenas colunas de ar seco descem e abrem furos circulares na camada.",
+                trivia: "Dura poucos minutos.",
+                visual: { sky: "low", archetype: "lacunosus", variant: 3 }
+            },
+            {
+                id: 59, code: "Fog Rad", name: "Nevoeiro de Radiação", commonName: "Neblina Matinal de Vale",
+                category: "Nuvens Baixas", metric: "0 – 150 m (Superfície)",
+                composition: "Gotículas de água em suspensão", weatherShort: "Noite calma, céu limpo e alta umidade",
+                shortDesc: "Nuvem Stratus formada diretamente no solo durante noites calmas e sem nuvens pelo resfriamento radiativo da terra.",
+                fullDesc: "Durante a noite, o solo perde calor para o espaço e resfria o ar úmido logo acima dele até atingir o ponto de orvalho, condensando uma névoa densa.",
+                trivia: "Accumula-se nos fundos de vales e baixadas, dissipando-se rapidamente após o nascer do Sol.",
+                visual: { sky: "fog", archetype: "fog", variant: 1 }
+            },
+            {
+                id: 60, code: "Fog Adv", name: "Nevoeiro de Advecção", commonName: "Nevoeiro Marítimo / Costeiro",
+                category: "Nuvens Baixas", metric: "0 – 300 m (Superfície)",
+                composition: "Gotículas de água densas", weatherShort: "Ar quente úmido sobre superfície fria",
+                shortDesc: "Muralha espessa de nevoeiro que avança horizontalmente quando ar quente e úmido sopra sobre águas ou solos frios.",
+                fullDesc: "Diferente do nevoeiro de radiação, requer vento moderado para transportar o ar úmido sobre uma superfície gelada.",
+                trivia: "É o famoso nevoeiro que envolve a ponte Golden Gate em São Francisco.",
+                visual: { sky: "fog", archetype: "fog", variant: 2 }
+            },
+            {
+                id: 61, code: "Fog Oro", name: "Nevoeiro Orográfico", commonName: "Nevoeiro de Encosta / Serra",
+                category: "Nuvens Baixas", metric: "Encostas (200 – 2.500 m)",
+                composition: "Gotículas de água", weatherShort: "Vento úmido subindo montanhas",
+                shortDesc: "Forma-se quando o vento empurra ar úmido encosta acima, resfriando-o adiabaticamente até condensar.",
+                fullDesc: "Para quem está no vale parece uma nuvem Stratus cobrindo o pico; para quem está na montanha, é um nevoeiro denso.",
+                trivia: "Mantém as chamadas 'florestas nubladas' tropicais constantemente úmidas.",
+                visual: { sky: "fog", archetype: "orographic_fog", variant: 1 }
+            },
+            {
+                id: 62, code: "Fog Sea", name: "Nevoeiro Ártico (Sea Smoke)", commonName: "Fumaça do Mar / Vapor de Água",
+                category: "Nuvens Baixas", metric: "0 – 100 m sobre águas",
+                composition: "Gotículas de água e cristais finos", weatherShort: "Ar extremamente frio sobre água morna",
+                shortDesc: "Colunas e redemoinhos de névoa que parecem fumaça subindo da superfície de lagos ou mares gelados.",
+                fullDesc: "Ocorre quando uma massa de ar polar muito fria desliza sobre água relativamente mais quente, fazendo a água evaporar e condensar instantaneamente.",
+                trivia: "Faz os rios e lagos parecerem estar fervendo em manhãs gélidas.",
+                visual: { sky: "fog", archetype: "seasmoke", variant: 1 }
+            },
+
+            // =========================================================================
+            // 4. DESENVOLVIMENTO VERTICAL & ACESSÓRIAS DE TEMPESTADE (63 a 84)
+            // =========================================================================
+            {
+                id: 63, code: "Cu", name: "Cumulus", commonName: "Cúmulos (Nuvens de Algodão)",
+                category: "Desenvolvimento Vertical", metric: "500 – 3.000 m",
+                composition: "Gotículas de água densas", weatherShort: "Tempo bom e ensolarado",
+                shortDesc: "Nuvens isoladas e densas com contornos bem definidos, base plana e topos brilhantes em forma de couve-flor.",
+                fullDesc: "Nascem das correntes térmicas ascendentes aquecidas pelo Sol. À medida que o ar quente sobe e esfria, condensa-se exatamente no nível de condensação.",
+                trivia: "Pilotos de planadores usam as nuvens Cumulus para localizar colunas invisíveis de ar ascendente.",
+                visual: { sky: "vert", archetype: "cumulus", variant: 1 }
+            },
+            {
+                id: 64, code: "Cb", name: "Cumulonimbus", commonName: "Cumulonimbos (Rei das Tempestades)",
+                category: "Desenvolvimento Vertical", metric: "500 – 16.000 m",
+                composition: "Água líquida na base, gelo e granizo no topo", weatherShort: "Tempestades severas, raios, rajadas e granizo",
+                shortDesc: "Torre monumental de nuvem densa que atravessa toda a troposfera, expandindo o topo em forma de bigorna.",
+                fullDesc: "A única nuvem capaz de produzir relâmpagos, trovões, granizo e tornados. Quando sua corrente ascendente atinge a tropopausa, o topo se espalha formando a bigorna.",
+                trivia: "Um único Cumulonimbus maduro libera energia equivalente a várias bombas nucleares através da condensação.",
+                visual: { sky: "storm", archetype: "cumulonimbus", variant: 1 }
+            },
+            {
+                id: 65, code: "Cu hum", name: "Cumulus Humilis", commonName: "Cúmulo Humilis (Tempo Bom)",
+                category: "Desenvolvimento Vertical", metric: "800 – 2.000 m",
+                composition: "Gotículas de água", weatherShort: "Tempo firme, seco e agradável",
+                shortDesc: "Pequenos cúmulos achatados, mais largos do que altos, que parecem flocos dispersos no céu azul.",
+                fullDesc: "Representa o estágio inicial do desenvolvimento convectivo. Uma camada de inversão impede seu crescimento vertical.",
+                trivia: "Sinal definitivo de 'céu de brigadeiro' sem risco de chuva.",
+                visual: { sky: "vert", archetype: "humilis", variant: 1 }
+            },
+            {
+                id: 66, code: "Cu med", name: "Cumulus Mediocris", commonName: "Cúmulo Mediocris (Porte Médio)",
+                category: "Desenvolvimento Vertical", metric: "800 – 3.500 m",
+                composition: "Gotículas de água", weatherShort: "Tempo bom com convecção ativa",
+                shortDesc: "Cúmulos de porte médio cuja altura é aproximadamente igual à largura de sua base.",
+                fullDesc: "Estágio intermediário entre Humilis e Congestus, exibindo protuberâncias moderadas iluminadas pelo Sol.",
+                trivia: "Funciona como um termômetro visual da instabilidade atmosférica do dia.",
+                visual: { sky: "vert", archetype: "cumulus", variant: 2 }
+            },
+            {
+                id: 67, code: "Cu con", name: "Cumulus Congestus", commonName: "Cúmulo Congestus (Torre de Couve-Flor)",
+                category: "Desenvolvimento Vertical", metric: "800 – 7.000 m",
+                composition: "Gotículas de água super-resfriada", weatherShort: "Pancadas de chuva forte iminentes",
+                shortDesc: "Torres verticais imponentes com contornos muito nítidos e borbulhantes, muito mais altas do que largas.",
+                fullDesc: "O último estágio antes de se tornar um Cumulonimbus. Seu topo ainda mantém contornos arredondados e nítidos (ainda não virou gelo fibroso).",
+                trivia: "Na aviação são chamados de 'TCU' (Towering Cumulus) devido à forte turbulência interna.",
+                visual: { sky: "vert", archetype: "congestus", variant: 1 }
+            },
+            {
+                id: 68, code: "Cu fra", name: "Cumulus Fractus", commonName: "Cúmulos Fragmentados",
+                category: "Desenvolvimento Vertical", metric: "500 – 2.000 m",
+                composition: "Gotículas de água", weatherShort: "Início ou dissipação de convecção",
+                shortDesc: "Pequenos fragmentos irregulares e rasgados de Cumulus que mudam de forma rapidamente.",
+                fullDesc: "Representam os primeiros sopros de condensação de uma térmica ou os restos de um Cumulus evaporando.",
+                trivia: "Mudam de formato em questão de segundos.",
+                visual: { sky: "vert", archetype: "fractus", variant: 2 }
+            },
+            {
+                id: 69, code: "Cu rad", name: "Cumulus Radiatus", commonName: "Ruas de Cúmulos",
+                category: "Desenvolvimento Vertical", metric: "800 – 3.000 m",
+                composition: "Gotículas de água", weatherShort: "Ventos constantes na camada convectiva",
+                shortDesc: "Fileiras paralelas de Cumulus alinhadas com o vento que parecem convergir no horizonte.",
+                fullDesc: "Correntes ascendentes organizam-se em cilindros paralelos ao vento, criando longas 'ruas de nuvens'.",
+                trivia: "Pilotos de planadores usam essas ruas como rodovias aéreas para voar centenas de quilômetros.",
+                visual: { sky: "vert", archetype: "radiatus", variant: 5 }
+            },
+            {
+                id: 70, code: "Cb cal", name: "Cumulonimbus Calvus", commonName: "Cumulonimbus Calvo (Sem Bigorna)",
+                category: "Desenvolvimento Vertical", metric: "800 – 12.000 m",
+                composition: "Água líquida e cristais de gelo iniciais", weatherShort: "Início de trovoadas e chuva forte",
+                shortDesc: "Cumulonimbus em transição cujo topo começa a perder os contornos nítidos de couve-flor, mas ainda não formou bigorna.",
+                fullDesc: "O topo congela e fica liso e esbranquiçado ('calvo'), indicando que os primeiros raios e pancadas fortes estão começando.",
+                trivia: "Marca o nascimento oficial de uma tempestade elétrica.",
+                visual: { sky: "storm", archetype: "calvus", variant: 1 }
+            },
+            {
+                id: 71, code: "Cb cap", name: "Cumulonimbus Capillatus", commonName: "Cumulonimbus Capillatus (Topo Fibroso)",
+                category: "Desenvolvimento Vertical", metric: "800 – 16.000 m",
+                composition: "Água, granizo e cristais de gelo fibrosos", weatherShort: "Tempestade madura com raios e rajadas",
+                shortDesc: "Cumulonimbus maduro cujo topo exibe uma estrutura claramente fibrosa e estriada de cristais de gelo.",
+                fullDesc: "Os ventos da alta troposfera penteiam os cristais de gelo do topo em fibras sedosas, frequentemente acompanhadas pela bigorna.",
+                trivia: "Indica uma tempestade em pleno auge energético.",
+                visual: { sky: "storm", archetype: "cumulonimbus", variant: 2 }
+            },
+            {
+                id: 72, code: "Cb inc", name: "Incus (Bigorna de Tempestade)",
+                category: "Desenvolvimento Vertical", metric: "10.000 – 16.000 m",
+                composition: "Cristais de gelo densos", weatherShort: "Tempestade severa em estágio maduro",
+                shortDesc: "Característica suplementar em forma de bigorna lisa ou fibrosa no topo de um Cumulonimbus.",
+                fullDesc: "Quando a corrente ascendente atinge a inversão térmica da tropopausa, não consegue mais subir e se espalha horizontalmente.",
+                trivia: "A ponta da bigorna sempre aponta na direção para onde sopram os ventos de altitude.",
+                visual: { sky: "storm", archetype: "cumulonimbus", variant: 3 }
+            },
+            {
+                id: 73, code: "Cb mam", name: "Mammatus (Bolsas Celulares)",
+                category: "Desenvolvimento Vertical", metric: "3.000 – 9.000 m",
+                composition: "Cristais de gelo e gotículas pesadas", weatherShort: "Tempestade severa nas proximidades",
+                shortDesc: "Bolsas lisas e pendentes que se projetam para baixo sob a bigorna de um Cumulonimbus.",
+                fullDesc: "Surgem quando bolsões de ar frio, denso e carregado de gelo afundam na atmosfera mais seca abaixo da bigorna.",
+                trivia: "Ao pôr do sol, ganham tons dourados e alaranjados dramáticos.",
+                visual: { sky: "sunset", archetype: "mammatus", variant: 1 }
+            },
+            {
+                id: 74, code: "Arcus", name: "Arcus (Frente de Rajada)",
+                category: "Desenvolvimento Vertical", metric: "300 – 2.000 m",
+                composition: "Gotículas de água turbulentas", weatherShort: "Rajadas violentas de vento e tempestade",
+                shortDesc: "Formação acessória baixa e horizontal em formato de arco denso na dianteira de uma tempestade.",
+                fullDesc: "Nasce quando a corrente descendente fria da tempestade atinge o solo e ergue o ar quente à sua frente.",
+                trivia: "Engloba a Shelf Cloud e a Roll Cloud.",
+                visual: { sky: "storm", archetype: "shelf", variant: 1 }
+            },
+            {
+                id: 75, code: "Shelf", name: "Shelf Cloud (Nuvem-Prateleira)",
+                category: "Desenvolvimento Vertical", metric: "300 – 1.800 m",
+                composition: "Gotículas de água", weatherShort: "Ventania súbita seguida de chuva torrencial",
+                shortDesc: "Cunha baixa, escura e ameaçadora acoplada diretamente à base de uma tempestade que avança.",
+                fullDesc: "Parece uma prateleira maciça de vários andares deslizando pelo horizonte, trazendo queda brusca de temperatura e rajadas.",
+                trivia: "Frequentemente confundida com um tornado gigante por seu visual intimidador.",
+                visual: { sky: "storm", archetype: "shelf", variant: 2 }
+            },
+            {
+                id: 76, code: "Roll", name: "Roll Cloud (Nuvem-Rolo / Volutus)",
+                category: "Desenvolvimento Vertical", metric: "500 – 2.000 m",
+                composition: "Gotículas de água", weatherShort: "Mudança brusca na direção do vento",
+                shortDesc: "Tubo horizontal comprido e completamente separado da base da nuvem de tempestade principal.",
+                fullDesc: "Diferente da Shelf Cloud, a Roll Cloud é um cilindro isolado que gira em torno de seu eixo horizontal como um rolo.",
+                trivia: "O ar sobe na borda dianteira e afunda na borda traseira.",
+                visual: { sky: "low", archetype: "roll", variant: 3 }
+            },
+            {
+                id: 77, code: "Murus", name: "Murus (Wall Cloud / Nuvem-Parede)",
+                category: "Desenvolvimento Vertical", metric: "200 – 1.200 m",
+                composition: "Gotículas de água em rotação", weatherShort: "Risco elevado de formação de tornado",
+                shortDesc: "Abaixamento localizado, abrupto e persistente sob a base livre de chuva de uma supercélula.",
+                fullDesc: "Forma-se onde o ar úmido resfriado pela chuva é sugado de volta para dentro da corrente ascendente rotativa (mesociclone). Se apresentar rotação persistente, pode gerar um tornado.",
+                trivia: "É o principal alvo visual dos caçadores de tempestades.",
+                visual: { sky: "storm", archetype: "murus", variant: 1 }
+            },
+            {
+                id: 78, code: "Cauda", name: "Cauda (Tail Cloud)",
+                category: "Desenvolvimento Vertical", metric: "200 – 1.000 m",
+                composition: "Gotículas de água", weatherShort: "Alimentação ativa de mesociclone",
+                shortDesc: "Faixa horizontal baixa que se estende da Wall Cloud em direção à área de precipitação da tempestade.",
+                fullDesc: "Indica o fluxo de ar úmido sendo puxado da região de chuva para dentro do núcleo rotativo da supercélula.",
+                trivia: "A movimentação das nuvens ocorre da área de chuva para a Wall Cloud.",
+                visual: { sky: "storm", archetype: "cauda", variant: 1 }
+            },
+            {
+                id: 79, code: "Flumen", name: "Flumen (Beaver's Tail / Cauda de Castor)",
+                category: "Desenvolvimento Vertical", metric: "300 – 1.500 m",
+                composition: "Gotículas de água", weatherShort: "Supercélula severa com forte influxo",
+                shortDesc: "Faixa baixa, larga e achatada de nuvem que se estende para longe da Wall Cloud em direção ao ar quente.",
+                fullDesc: "Marca o limite entre o ar quente de influxo e a corrente descendente frontal da supercélula, lembrando a cauda achatada de um castor.",
+                trivia: "Diferente da Tail Cloud, o Flumen não se conecta diretamente à cortina de chuva.",
+                visual: { sky: "storm", archetype: "flumen", variant: 1 }
+            },
+            {
+                id: 80, code: "Tuba", name: "Tuba (Nuvem Funil)",
+                category: "Desenvolvimento Vertical", metric: "Base da nuvem até o ar",
+                composition: "Gotículas de água em rotação intensa", weatherShort: "Alerta imediato de tornado",
+                shortDesc: "Coluna ou cone de nuvem em rotação que se projeta para baixo da base de uma nuvem sem tocar o solo.",
+                fullDesc: "A queda extrema de pressão atmosférica no centro do vórtice condensa o vapor d'água tornando o funil visível. No instante em que a circulação toca o chão ou levanta detritos, torna-se um tornado.",
+                trivia: "Mesmo sem tocar o solo, ventos invisíveis abaixo do funil já podem causar danos.",
+                visual: { sky: "storm", archetype: "tuba", variant: 1 }
+            },
+            {
+                id: 81, code: "Pileus", name: "Pileus (Capuz de Nuvem)",
+                category: "Desenvolvimento Vertical", metric: "3.000 – 10.000 m",
+                composition: "Gotículas uniformes ou gelo", weatherShort: "Convecção muito rápida e vigorosa",
+                shortDesc: "Pequeno véu ou chapéu liso que coroa o topo em ascensão de um Cumulus Congestus ou Cumulonimbus.",
+                fullDesc: "Quando uma torre sobe com extrema rapidez, empurra uma camada úmida de ar estável acima dela, condensando um capuz sedoso.",
+                trivia: "Frequentemente exibe iridescência arco-íris brilhante.",
+                visual: { sky: "vert", archetype: "pileus", variant: 1 }
+            },
+            {
+                id: 82, code: "Velum", name: "Velum (Véu Envolvente)",
+                category: "Desenvolvimento Vertical", metric: "2.000 – 8.000 m",
+                composition: "Gotículas de água ou gelo", weatherShort: "Crescimento convectivo intenso",
+                shortDesc: "Véu acessório de grande extensão horizontal perfurado pelos topos de nuvens cumuliformes.",
+                fullDesc: "Semelhante ao Pileus, mas muito mais largo e duradouro, parecendo uma saia fina abraçando uma ou mais torres.",
+                trivia: "Seu nome vem do latim para 'vela de navio'.",
+                visual: { sky: "vert", archetype: "velum", variant: 1 }
+            },
+            {
+                id: 83, code: "Pannus", name: "Pannus (Farrapos sob Chuva)",
+                category: "Desenvolvimento Vertical", metric: "100 – 1.000 m",
+                composition: "Gotículas de água", weatherShort: "Chuva intensa em andamento",
+                shortDesc: "Fragmentos escuros e irregulares de nuvens baixas que flutuam abaixo da base de Nimbostratus ou Cumulonimbus.",
+                fullDesc: "Formam-se pela saturação do ar abaixo da nuvem principal devido à precipitação contínua.",
+                trivia: "Podem se fundir formando uma camada escura contínua sob a tempestade.",
+                visual: { sky: "storm", archetype: "pannus", variant: 1 }
+            },
+            {
+                id: 84, code: "Praecipitatio", name: "Praecipitatio (Cortina de Precipitação)",
+                category: "Desenvolvimento Vertical", metric: "Base da nuvem até o solo",
+                composition: "Chuva, neve ou granizo em queda", weatherShort: "Precipitação atingindo a superfície",
+                shortDesc: "Característica suplementar visível como cortinas escuras ou esbranquiçadas de chuva ou neve que alcançam o solo.",
+                fullDesc: "Diferente da Virga (que evapora no ar), a Praecipitatio conecta visualmente a base da nuvem diretamente à terra.",
+                trivia: "Permite ver à distância exatamente onde está chovendo.",
+                visual: { sky: "storm", archetype: "praecipitatio", variant: 1 }
+            },
+
+            // =========================================================================
+            // 5. NUVENS ESPECIAIS, RARAS E ANTROPOGÊNICAS (85 a 112)
+            // =========================================================================
+            {
+                id: 85, code: "PSC", name: "Nuvens Nacaradas (Estratosféricas Polares)",
+                category: "Raras & Especiais", metric: "15.000 – 25.000 m (Estratosfera)",
+                composition: "Cristais de gelo e ácido nítrico", weatherShort: "Frio extremo estratosférico polar",
+                shortDesc: "Nuvens estratosféricas iridescentes que exibem cores vibrantes de madrepérola e arco-íris no crepúsculo polar.",
+                fullDesc: "Formam-se na estratosfera seca durante o inverno polar abaixo de -78°C. Suas partículas uniformes difratam a luz solar criando cores pastel intensas.",
+                trivia: "Apesar de sua beleza surreal, catalisam reações que destroem o ozônio polar.",
+                visual: { sky: "polar", archetype: "nacreous", variant: 1 }
+            },
+            {
+                id: 86, code: "NLC", name: "Nuvens Noctilucentes (Mesosféricas)",
+                category: "Raras & Especiais", metric: "76.000 – 85.000 m (Mesosfera)",
+                composition: "Cristais de gelo sobre poeira meteórica", weatherShort: "Crepúsculo profundo de verão em altas latitudes",
+                shortDesc: "As nuvens mais altas da Terra, brilhando em azul-elétrico e prata no céu noturno muito depois do pôr do sol.",
+                fullDesc: "Formam-se quase na fronteira com o espaço quando temperaturas de -120°C congelam vapor d'água ao redor de partículas de meteoros.",
+                trivia: "Brilham à noite porque ainda recebem luz solar a 80 km de altitude.",
+                visual: { sky: "night", archetype: "noctilucent", variant: 1 }
+            },
+            {
+                id: 87, code: "Flammagenitus", name: "Pyrocumulus (Flammagenitus)",
+                category: "Raras & Especiais", metric: "1.000 – 10.000 m",
+                composition: "Gotículas de água, fumaça e cinzas", weatherShort: "Calor extremo de incêndios ou vulcões",
+                shortDesc: "Nuvem densa em forma de couve-flor gerada pelo calor intenso de grandes incêndios florestais ou erupções.",
+                fullDesc: "O calor extremo superaquece o ar próximo ao solo, criando uma corrente ascendente carregada de vapor d'água e fumaça.",
+                trivia: "Reconhecida oficialmente pela OMM como 'Flammagenitus' em 2017.",
+                visual: { sky: "fire", archetype: "pyrocumulus", variant: 1 }
+            },
+            {
+                id: 88, code: "PyroCb", name: "Pyrocumulonimbus",
+                category: "Raras & Especiais", metric: "1.000 – 15.000 m",
+                composition: "Gelo, água, fumaça e cinzas vulcânicas/florestais", weatherShort: "Tempestade de fogo, raios secos e ventos erráticos",
+                shortDesc: "Tempestade colossal alimentada pelo fogo que injeta fumaça na estratosfera e gera seus próprios relâmpagos.",
+                fullDesc: "Quando um Pyrocumulus cresce até atingir temperaturas de congelamento, torna-se uma tempestade capaz de iniciar novos incêndios com raios.",
+                trivia: "Pode injetar aerossóis tão alto quanto erupções vulcânicas moderadas.",
+                visual: { sky: "fire", archetype: "pyrocb", variant: 1 }
+            },
+            {
+                id: 89, code: "Homogenitus", name: "Homogenitus (Contrails / Trilhas de Avião)",
+                category: "Raras & Especiais", metric: "8.000 – 12.000 m",
+                composition: "Cristais de gelo de exaustão de turbinas", weatherShort: "Ar frio e úmido na altitude de cruzeiro",
+                shortDesc: "Nuvens lineares criadas artificialmente pela condensação e congelamento do vapor d'água emitido por aeronaves.",
+                fullDesc: "O ar quente e úmido do escapamento dos motores a jato mistura-se com o ar gélido (-50°C) da alta troposfera, formando trilhas de gelo.",
+                trivia: "Classificada pela OMM como 'Cirrus homogenitus' (gerada pelo homem).",
+                visual: { sky: "high", archetype: "contrail", variant: 1 }
+            },
+            {
+                id: 90, code: "Homomutatus", name: "Homomutatus (Contrails Espalhadas)",
+                category: "Raras & Especiais", metric: "8.000 – 12.000 m",
+                composition: "Cristais de gelo persistentes", weatherShort: "Alta umidade em altitude; frente próxima",
+                shortDesc: "Trilhas de avião persistentes que se espalham e se transformam em extensos véus de Cirrus ou Cirrostratus.",
+                fullDesc: "Quando o ar em altitude está supersaturado em relação ao gelo, as contrails não evaporam; crescem por horas cobrindo grandes áreas.",
+                trivia: "Tem impacto relevante no balanço radiativo da atmosfera.",
+                visual: { sky: "high", archetype: "homomutatus", variant: 1 }
+            },
+            {
+                id: 91, code: "Cataractagenitus", name: "Cataractagenitus (Nuvem de Cachoeira)",
+                category: "Raras & Especiais", metric: "0 – 500 m",
+                composition: "Gotículas de água pulverizadas", weatherShort: "Microclima úmido permanente junto a quedas d'água",
+                shortDesc: "Nuvem localizada formada pelo spray contínuo e pelas correntes ascendentes de grandes cachoeiras.",
+                fullDesc: "A queda violenta de milhões de litros de água pulveriza gotículas e gera correntes de ar que formam nuvens permanentes sobre cataratas.",
+                trivia: "Comum nas Cataratas do Iguaçu, Niágara e Vitória.",
+                visual: { sky: "vert", archetype: "cataract", variant: 1 }
+            },
+            {
+                id: 92, code: "Silvagenitus", name: "Silvagenitus (Nuvem de Floresta)",
+                category: "Raras & Especiais", metric: "100 – 1.500 m",
+                composition: "Gotículas de água de evapotranspiração", weatherShort: "Alta umidade florestal após chuva",
+                shortDesc: "Nuvem baixa que se forma diretamente sobre copas de florestas devido à intensa umidade liberada pelas árvores.",
+                fullDesc: "A evapotranspiração das florestas tropicais e temperadas após a chuva satura o ar logo acima da copa, criando neblinas e cúmulos.",
+                trivia: "Muito observada sobre a Floresta Amazônica ('rios voadores').",
+                visual: { sky: "low", archetype: "silva", variant: 1 }
+            },
+            {
+                id: 93, code: "Morning Glory", name: "Morning Glory (Glória da Manhã)",
+                category: "Raras & Especiais", metric: "500 – 2.000 m",
+                composition: "Gotículas de água em onda solitária", weatherShort: "Brisas marítimas convergentes",
+                shortDesc: "Rolo tubular gigantesco de até 1.000 km de comprimento que desliza pelo céu a até 60 km/h.",
+                fullDesc: "Uma onda solitária atmosférica rara onde o ar condensa continuamente na frente do tubo e evapora na traseira.",
+                trivia: "Ocorre de forma previsível na primavera no Golfo de Carpentária, Austrália.",
+                visual: { sky: "low", archetype: "morningglory", variant: 1 }
+            },
+            {
+                id: 94, code: "Banner", name: "Banner Cloud (Nuvem-Bandeira)",
+                category: "Raras & Especiais", metric: "Picos de montanhas (2.000 – 8.000 m)",
+                composition: "Gotículas de água ou gelo", weatherShort: "Ventos fortes cruzando picos íngremes",
+                shortDesc: "Pluma estacionária de nuvem que tremula a sotavento de um pico montanhoso isolado como uma bandeira.",
+                fullDesc: "A queda de pressão aerodinâmica atrás de um pico íngreme resfria o ar e condensa umidade mesmo quando o resto do céu está limpo.",
+                trivia: "Famosa no pico Matterhorn (Alpes) e no Monte Everest.",
+                visual: { sky: "high", archetype: "banner", variant: 1 }
+            },
+            {
+                id: 95, code: "Cap Cloud", name: "Cap Cloud (Nuvem-Boné)",
+                category: "Raras & Especiais", metric: "Cumes de montanhas",
+                composition: "Gotículas de água", weatherShort: "Ar úmido forçado a subir um pico",
+                shortDesc: "Nuvem lisa e estacionária que cobre exatamente o topo de uma montanha isolada como um gorro.",
+                fullDesc: "Diferente da Banner Cloud (que fica atrás do pico), a Cap Cloud envolve simetricamente o cume enquanto o ar sobe e desce.",
+                trivia: "Muito observada no Monte Fuji e no Monte Rainier.",
+                visual: { sky: "mid", archetype: "capcloud", variant: 1 }
+            },
+            {
+                id: 96, code: "Orographic St", name: "Orographic Stratus (Toalha de Mesa)",
+                category: "Raras & Especiais", metric: "500 – 2.000 m",
+                composition: "Gotículas de água", weatherShort: "Vento úmido constante sobre platôs",
+                shortDesc: "Camada densa de nuvem que cobre o topo plano de uma montanha e derrama-se pelas encostas como uma cascata.",
+                fullDesc: "À medida que a nuvem desce pelo lado oposto da montanha, o ar aquece e a nuvem evapora subitamente no meio da encosta.",
+                trivia: "Conhecida como 'Tablecloth' na Montanha da Mesa, Cidade do Cabo.",
+                visual: { sky: "low", archetype: "tablecloth", variant: 1 }
+            },
+            {
+                id: 97, code: "Horseshoe", name: "Horseshoe Vortex Cloud (Nuvem Ferradura)",
+                category: "Raras & Especiais", metric: "1.000 – 4.000 m",
+                composition: "Gotículas de água em vórtice", weatherShort: "Cisalhamento sobre correntes ascendentes",
+                shortDesc: "Nuvem raríssima e efêmera em formato perfeito de ferradura ou letra U invertida.",
+                fullDesc: "Surge quando um vórtice horizontal é deformado e erguido por uma corrente térmica ascendente.",
+                trivia: "Geralmente dura menos de 10 minutos antes de se desfazer.",
+                visual: { sky: "vert", archetype: "horseshoe", variant: 1 }
+            },
+            {
+                id: 98, code: "Jellyfish", name: "Jellyfish Cloud (Nuvem Água-Viva)",
+                category: "Raras & Especiais", metric: "2.000 – 7.000 m",
+                composition: "Gotículas de água e trilhas de virga", weatherShort: "Ar seco abaixo de camada úmida",
+                shortDesc: "Nuvem arredondada com longos filamentos de Virga pendurados na base, parecendo uma água-viva nadando no céu.",
+                fullDesc: "A 'cabeça' é um Altocumulus ou Cirrocumulus, enquanto os 'tentáculos' são trilhas de chuva ou gelo evaporando no ar seco abaixo.",
+                trivia: "Um dos fenômenos visuais mais curiosos da meteorologia.",
+                visual: { sky: "mid", archetype: "jellyfish", variant: 1 }
+            },
+            {
+                id: 99, code: "Distrail", name: "Distrail (Trilha de Dissipação)",
+                category: "Raras & Especiais", metric: "3.000 – 10.000 m",
+                composition: "Canal limpo aberto em nuvem super-resfriada", weatherShort: "Aeronave atravessando camada fina instável",
+                shortDesc: "O oposto de uma contrail: um canal perfeitamente limpo de céu azul aberto pela passagem de um avião através de uma nuvem fina.",
+                fullDesc: "O calor e a turbulência da aeronave evaporam ou congelam em cadeia as gotículas super-resfriadas da nuvem, abrindo um corredor.",
+                trivia: "Também chamado de 'contrail negativa'.",
+                visual: { sky: "mid", archetype: "distrail", variant: 1 }
+            },
+            {
+                id: 100, code: "Cavum", name: "Cavum (Fallstreak Hole / Buraco de Virga)",
+                category: "Raras & Especiais", metric: "3.000 – 9.000 m",
+                composition: "Cristais de gelo em queda no centro", weatherShort: "Gotículas super-resfriadas congelando em cadeia",
+                shortDesc: "Grande abertura circular ou elíptica no meio de um lençol de nuvens com uma pluma de cristais de gelo caindo no centro.",
+                fullDesc: "Desencadeado pela passagem de aviões que resfriam o ar localmente, iniciando um efeito dominó de congelamento e queda de cristais.",
+                trivia: "Por séculos foi interpretado como sinal sobrenatural ou passagem de naves.",
+                visual: { sky: "mid", archetype: "cavum", variant: 1 }
+            },
+            {
+                id: 101, code: "Actinoform", name: "Actinoform Cloud (Nuvem Actinoforme)",
+                category: "Raras & Especiais", metric: "500 – 2.000 m",
+                composition: "Gotículas de água marinhas", weatherShort: "Convecção celular organizada sobre oceanos",
+                shortDesc: "Padrão gigantesco em forma de folha, roda raiada ou estrela visível principalmente por satélites sobre os oceanos.",
+                fullDesc: "Pode atingir até 300 km de diâmetro, organizando Stratocumulus marinhos em estruturas radiais simétricas.",
+                trivia: "Só foi descoberta após o advento dos satélites meteorológicos na década de 1960.",
+                visual: { sky: "low", archetype: "actinoform", variant: 1 }
+            },
+            {
+                id: 102, code: "Ship Tracks", name: "Ship Tracks (Trilhas de Navios)",
+                category: "Raras & Especiais", metric: "100 – 1.000 m",
+                composition: "Gotículas de água nucleadas por aerossóis", weatherShort: "Atmosfera marinha limpa com inversão baixa",
+                shortDesc: "Longas linhas brilhantes de nuvens baixas formadas sobre os oceanos ao longo das rotas de grandes navios.",
+                fullDesc: "As partículas de exaustão dos navios servem como núcleos de condensação extras, criando gotículas menores e mais reflexivas.",
+                trivia: "Ficam claramente visíveis em imagens de satélite sobre o Pacífico e Atlântico.",
+                visual: { sky: "low", archetype: "shiptrack", variant: 1 }
+            },
+            {
+                id: 103, code: "Fluctus", name: "Fluctus (Ondas de Kelvin-Helmholtz)",
+                category: "Raras & Especiais", metric: "2.000 – 8.000 m",
+                composition: "Gotículas de água ou gelo", weatherShort: "Cisalhamento intenso do vento",
+                shortDesc: "Formação raríssima que lembra ondas do mar quebrando no céu em espirais regulares.",
+                fullDesc: "Ocorre quando a camada superior de ar mais rápida arrasta e enrola o topo da nuvem inferior em vórtices regulares.",
+                trivia: "Inspirou os céus espiralados de Vincent van Gogh.",
+                visual: { sky: "mid", archetype: "kelvin", variant: 1 }
+            },
+            {
+                id: 104, code: "Asperitas", name: "Undulatus Asperitas (Mar Revolto)",
+                category: "Raras & Especiais", metric: "1.500 – 4.000 m",
+                composition: "Gotículas de água turbulentas", weatherShort: "Atmosfera turbulenta pré ou pós-tempestade",
+                shortDesc: "Ondulações caóticas e dramáticas na base da nuvem que parecem a superfície agitada do oceano vista por baixo.",
+                fullDesc: "Reconhecida pela OMM em 2017, apresenta ondas entrelaçadas iluminadas de forma desigual que dão aparência apocalíptica.",
+                trivia: "Foi adicionada ao Atlas graças à campanha da Cloud Appreciation Society.",
+                visual: { sky: "storm", archetype: "asperitas", variant: 1 }
+            },
+            {
+                id: 105, code: "Virga", name: "Virga (Chuva Fantasma)",
+                category: "Raras & Especiais", metric: "1.000 – 7.000 m",
+                composition: "Chuva ou gelo evaporando no ar", weatherShort: "Ar seco abaixo da nuvem",
+                shortDesc: "Rastros inclinados de precipitação que saem da base da nuvem, mas evaporam antes de tocar o chão.",
+                fullDesc: "Ao evaporar no ar seco, a água resfria o ar ao redor, podendo gerar rajadas descendentes secas.",
+                trivia: "Muito comum em regiões áridas e desérticas.",
+                visual: { sky: "sunset", archetype: "virga", variant: 1 }
+            },
+            {
+                id: 106, code: "Iridescence", name: "Nuvem Iridescente (Arco-Íris de Fogo)",
+                category: "Raras & Especiais", metric: "3.000 – 11.000 m",
+                composition: "Gotículas ou cristais de tamanho uniforme", weatherShort: "Difração da luz solar em nuvens finas",
+                shortDesc: "Nuvens finas próximas ao Sol que exibem manchas brilhantes de cores pastel como óleo na água.",
+                fullDesc: "Ocorre quando gotículas de água ou cristais de gelo recém-formados possuem tamanhos muito uniformes e difratam a luz.",
+                trivia: "Mais comum em Altocumulus Lenticularis e Pileus.",
+                visual: { sky: "high", archetype: "iridescent", variant: 1 }
+            },
+            {
+                id: 107, code: "Arco Circunzenital", name: "Arco Circunzenital (Sorriso no Céu)",
+                category: "Raras & Especiais", metric: "7.000 – 12.000 m",
+                composition: "Cristais de gelo horizontais planos", weatherShort: "Presença de Cirrus ou Cirrostratus finos",
+                shortDesc: "Arco-íris invertido extremamente vibrante que surge alto no céu perto do zênite, parecendo um sorriso colorido.",
+                fullDesc: "A luz solar entra pela face superior plana de cristais hexagonais horizontais e sai pela face lateral, separando as cores com pureza.",
+                trivia: "Só aparece quando o Sol está abaixo de 32 graus acima do horizonte.",
+                visual: { sky: "high", archetype: "circumzenithal", variant: 1 }
+            },
+            {
+                id: 108, code: "Sundog", name: "Parélio (Sundog / Cão-do-Sol)",
+                category: "Raras & Especiais", metric: "6.000 – 12.000 m",
+                composition: "Cristais hexagonais de gelo", weatherShort: "Cirrostratus finos com cristais alinhados",
+                shortDesc: "Dois pontos luminosos coloridos que flanqueiam o Sol à esquerda e à direita a uma distância angular de 22 graus.",
+                fullDesc: "Causado pela refração da luz através de cristais de gelo planos que caem lentamente com orientação horizontal.",
+                trivia: "Faz parecer que existem três sóis brilhando lado a lado no céu.",
+                visual: { sky: "high", archetype: "sundog", variant: 1 }
+            },
+            {
+                id: 109, code: "Crown Flash", name: "Crown Flash (Relâmpago Coroa Dançante)",
+                category: "Raras & Especiais", metric: "10.000 – 15.000 m",
+                composition: "Cristais de gelo alinhados por campo elétrico", weatherShort: "Tempestade eletricamente ativa",
+                shortDesc: "Feixe de luz brilhante acima de um Cumulonimbus que salta e dança instantaneamente a cada descarga elétrica.",
+                fullDesc: "O campo elétrico intenso da tempestade alinha os cristais de gelo acima da nuvem como pequenos espelhos; quando ocorre um raio, o campo muda e o reflexo salta.",
+                trivia: "Um dos fenômenos óptico-elétricos mais raros já filmados.",
+                visual: { sky: "storm", archetype: "crownflash", variant: 1 }
+            },
+            {
+                id: 110, code: "Polar Vortex", name: "Nuvem de Vórtice Polar (Banda Mesosférica)",
+                category: "Raras & Especiais", metric: "20.000 – 50.000 m",
+                composition: "Aerossóis e cristais gelados", weatherShort: "Circulação ciclônica estratosférica intensa",
+                shortDesc: "Espiral gigantesca de nuvens e aerossóis aprisionada nos ventos circumpolares de inverno.",
+                fullDesc: "Mantém o ar extremamente frio confinado sobre os polos, permitindo a formação de nuvens estratosféricas.",
+                trivia: "Quando enfraquece, libera ondas de frio intenso para latitudes médias.",
+                visual: { sky: "polar", archetype: "polarvortex", variant: 1 }
+            },
+            {
+                id: 111, code: "Kármán Vortex", name: "Rua de Vórtices de von Kármán",
+                category: "Raras & Especiais", metric: "500 – 2.500 m",
+                composition: "Stratocumulus marinhos em rotação alternada", weatherShort: "Vento constante contornando ilhas altas",
+                shortDesc: "Cadeia dupla de redemoinhos alternados em espiral que se estende por centenas de quilômetros a sotavento de ilhas oceânicas.",
+                fullDesc: "Quando o fluxo de vento e nuvens baixas encontra um obstáculo alto como uma ilha vulcânica, divide-se em vórtices alternados.",
+                trivia: "Famosos nas Ilhas Canárias, Ilha Guadalupe e Ilhas Juan Fernández.",
+                visual: { sky: "low", archetype: "karman", variant: 1 }
+            },
+            {
+                id: 112, code: "Space Jellyfish", name: "Nuvem de Exaustão Espacial (Twilight Phenomenon)",
+                category: "Raras & Especiais", metric: "50.000 – 150.000 m",
+                composition: "Gases e cristais de gelo de foguetes", weatherShort: "Lançamento espacial no crepúsculo",
+                shortDesc: "Pluma gigantesca e luminescente em forma de água-viva criada por foguetes na alta atmosfera iluminada pelo Sol.",
+                fullDesc: "No vácuo quase total da termosfera, os gases de exaustão do foguete expandem-se em um cone gigante que reflete a luz solar enquanto o solo já está escuro.",
+                trivia: "Frequentemente confundida com fenômenos astronômicos ou OVNIs.",
+                visual: { sky: "night", archetype: "spacejelly", variant: 1 }
+            },
+
+            // =========================================================================
+            // 6. TORNADOS, VÓRTICES ATMOSFÉRICOS & ESCALA EF0–EF5 (113 a 140)
+            // =========================================================================
+            {
+                id: 113, code: "TOR-SC", name: "Tornado Supercelular",
+                category: "Tornados & Vórtices", metric: "Ventos de 105 a >320 km/h",
+                composition: "Vórtice violento ligado a mesociclone", weatherShort: "Tempestade severa destrutiva",
+                shortDesc: "O tipo mais poderoso e duradouro de tornado, gerado a partir da rotação profunda de uma tempestade supercelular.",
+                fullDesc: "Nasce quando o mesociclone rotativo de uma supercélula é esticado verticalmente e intensificado por correntes descendentes (RFD), formando um vórtice capaz de percorrer dezenas de quilômetros.",
+                trivia: "Responsável por praticamente todos os tornados violentos (EF4 e EF5) registrados no planeta.",
+                visual: { sky: "tornado", archetype: "tornado_super", variant: 1 }
+            },
+            {
+                id: 114, code: "TOR-NS", name: "Tornado Não-Supercelular (Landspout)",
+                category: "Tornados & Vórtices", metric: "Ventos de 105 a 180 km/h",
+                composition: "Vórtice de superfície esticado por convecção", weatherShort: "Pancadas de chuva em desenvolvimento",
+                shortDesc: "Tornado estreito e liso que se forma de baixo para cima quando um Cumulus em rápido crescimento suga rotação já existente no solo.",
+                fullDesc: "Diferente do tornado supercelular, o Landspout não possui mesociclone; ele se forma ao longo de linhas de convergência de ventos na superfície.",
+                trivia: "Costuma ter aparência de tubo fino e liso semelhante a uma tromba d'água em terra firme.",
+                visual: { sky: "tornado", archetype: "landspout", variant: 1 }
+            },
+            {
+                id: 115, code: "WS-NT", name: "Tromba d'Água Não-Tornádica",
+                category: "Tornados & Vórtices", metric: "Ventos de 60 a 110 km/h",
+                composition: "Coluna de névoa e spray marinho", weatherShort: "Águas quentes e instabilidade costeira",
+                shortDesc: "Coluna de ar em rotação sobre mares ou lagos criada por convergência de brisas e convecção moderada.",
+                fullDesc: "Desenvolve-se da superfície da água para cima, exibindo um anel de spray na base e uma bainha dupla translúcida de condensação.",
+                trivia: "Comum em arquipélagos tropicais como Florida Keys; geralmente dissipa-se assim que toca a praia.",
+                visual: { sky: "waterspout", archetype: "waterspout", variant: 1 }
+            },
+            {
+                id: 116, code: "WS-TOR", name: "Tromba d'Água Tornádica",
+                category: "Tornados & Vórtices", metric: "Ventos de 110 a >250 km/h",
+                composition: "Tornado supercelular sobre corpo d'água", weatherShort: "Tempestade severa marítima / costeira",
+                shortDesc: "Um verdadeiro tornado ligado a uma supercélula que se forma sobre a água ou atravessa da terra para o mar.",
+                fullDesc: "Possui toda a estrutura violenta de um tornado terrestre (Wall Cloud e mesociclone), representando perigo extremo para embarcações e áreas costeiras.",
+                trivia: "Ao atingir a costa, continua avançando como um tornado terrestre destrutivo.",
+                visual: { sky: "waterspout", archetype: "waterspout", variant: 2 }
+            },
+            {
+                id: 117, code: "TOR-MV", name: "Tornado Multi-Vórtice",
+                category: "Tornados & Vórtices", metric: "Ventos extremos (>250 km/h)",
+                composition: "Vários subvórtices orbitando um centro comum", weatherShort: "Destruição extrema localizada",
+                shortDesc: "Tornado poderoso que contém dois ou mais pequenos vórtices secundários girando rapidamente em torno da circulação principal.",
+                fullDesc: "Ocorre quando a circulação principal se torna instável e se divide em múltiplos funis menores de sucção intensa que concentram ventos ainda mais velozes.",
+                trivia: "Explica por que uma casa pode ser completamente arrasada enquanto a casa vizinha permanece quase intacta.",
+                visual: { sky: "tornado", archetype: "multivortex", variant: 1 }
+            },
+            {
+                id: 118, code: "TOR-WDG", name: "Tornado Wedge (Tornado Cunha)",
+                category: "Tornados & Vórtices", metric: "Largura > 800 m (até > 4 km)",
+                composition: "Coluna de condensação massiva", weatherShort: "Tempestade catastrófica de larga escala",
+                shortDesc: "Tornado colossal cuja largura no solo é maior do que a altura visível entre o chão e a base da nuvem.",
+                fullDesc: "Parece uma muralha escura gigantesca ocupando todo o horizonte. Devido ao seu tamanho, sua rotação às vezes parece lenta à distância, mascarando ventos devastadores.",
+                trivia: "O tornado de El Reno (2013) foi um Wedge recorde com 4,2 km de largura.",
+                visual: { sky: "tornado", archetype: "wedge", variant: 1 }
+            },
+            {
+                id: 119, code: "TOR-RP", name: "Tornado Rope (Tornado Corda)",
+                category: "Tornados & Vórtices", metric: "Largura de 5 a 50 m",
+                composition: "Funil estreito e sinuoso", weatherShort: "Estágio inicial ou final de dissipação",
+                shortDesc: "Tornado muito fino, longo e sinuoso que se contorce no ar como uma corda ou serpente.",
+                fullDesc: "Tipicamente observado nos minutos finais de vida de um tornado, quando o ar frio da tempestade corta seu suprimento de ar quente e o estica.",
+                trivia: "Apesar de fino, a conservação do momento angular pode manter ventos muito intensos na fase Rope.",
+                visual: { sky: "tornado", archetype: "rope", variant: 1 }
+            },
+            {
+                id: 120, code: "TOR-CN", name: "Tornado Cone",
+                category: "Tornados & Vórtices", metric: "Largura de 50 a 300 m",
+                composition: "Funil cônico clássico", weatherShort: "Tempestade tornádica madura",
+                shortDesc: "O formato clássico de funil cônico, mais largo na base da nuvem e afinando gradualmente até tocar o solo.",
+                fullDesc: "Representa o equilíbrio dinâmico clássico de pressão e rotação de um tornado bem desenvolvido.",
+                trivia: "É a silhueta icônica associada aos tornados das Grandes Planícies.",
+                visual: { sky: "tornado", archetype: "cone", variant: 1 }
+            },
+            {
+                id: 121, code: "TOR-SP", name: "Tornado Stovepipe (Chaminé)",
+                category: "Tornados & Vórtices", metric: "Largura uniforme de 100 a 500 m",
+                composition: "Cilindro vertical de condensação", weatherShort: "Tornado intenso bem consolidado",
+                shortDesc: "Tornado cilíndrico com praticamente a mesma largura desde a base da nuvem até o solo, lembrando um tubo de chaminé.",
+                fullDesc: "Indica uma circulação forte e uniforme em toda a coluna vertical abaixo do mesociclone.",
+                trivia: "Frequentemente antecede a expansão para um tornado Wedge.",
+                visual: { sky: "tornado", archetype: "stovepipe", variant: 1 }
+            },
+            {
+                id: 122, code: "TOR-SAT", name: "Tornado Satélite",
+                category: "Tornados & Vórtices", metric: "Vórtice secundário independente",
+                composition: "Funil menor orbitando um tornado maior", weatherShort: "Supercélula altamente instável",
+                shortDesc: "Um tornado menor e independente que orbita ao redor de um tornado principal muito maior dentro do mesmo mesociclone.",
+                fullDesc: "Diferente dos subvórtices internos (multi-vórtice), o tornado satélite possui sua própria condensação separada girando fora do funil principal.",
+                trivia: "Fenômeno extremamente raro e perigoso devido à trajetória imprevisível.",
+                visual: { sky: "tornado", archetype: "satellite", variant: 1 }
+            },
+            {
+                id: 123, code: "TOR-RW", name: "Tornado Rain-Wrapped (Envolto em Chuva)",
+                category: "Tornados & Vórtices", metric: "Visibilidade quase zero",
+                composition: "Vórtice oculto por cortina de chuva pesada", weatherShort: "Perigo extremo por baixa visibilidade",
+                shortDesc: "Tornado completamente camuflado por cortinas espessas de chuva torrencial, tornando-se invisível à distância.",
+                fullDesc: "Ocorre quando a corrente descendente traseira (RFD) envolve toda a circulação com precipitação intensa.",
+                trivia: "É considerado o tipo mais perigoso para moradores e caçadores de tempestades por ser difícil de enxergar.",
+                visual: { sky: "storm", archetype: "rainwrapped", variant: 1 }
+            },
+            {
+                id: 124, code: "GUST", name: "Gustnado (Redemoinho de Frente de Rajada)",
+                category: "Tornados & Vórtices", metric: "Ventos de 70 a 130 km/h",
+                composition: "Vórtice raso de poeira na frente de rajada", weatherShort: "Rajadas súbitas na borda de tempestades",
+                shortDesc: "Redemoinho curto e raso de poeira e detritos que se forma ao longo da borda dianteira de uma frente de rajada.",
+                fullDesc: "Não tem conexão com a base da nuvem (não é um tornado verdadeiro), mas pode derrubar árvores, destelhar galpões e levantar nuvens de poeira.",
+                trivia: "Seu nome vem da junção de 'Gust front' (frente de rajada) + 'Tornado'.",
+                visual: { sky: "storm", archetype: "gustnado", variant: 1 }
+            },
+            {
+                id: 125, code: "DUST", name: "Dust Devil (Redemoinho de Poeira)",
+                category: "Tornados & Vórtices", metric: "Ventos de 30 a 95 km/h",
+                composition: "Coluna térmica de ar quente e areia", weatherShort: "Céu limpo, solo muito quente e sol seco",
+                shortDesc: "Coluna vertical giratória de poeira e areia formada em dias ensolarados e quentes sem nenhuma nuvem de tempestade.",
+                fullDesc: "O solo superaquecido pelo Sol cria uma bolha de ar muito quente que sobe rapidamente, entrando em rotação por pequenas irregularidades do terreno.",
+                trivia: "Ocorrem também em grande escala na superfície de Marte, deixando rastros escuros no solo marciano.",
+                visual: { sky: "desert", archetype: "dustdevil", variant: 1 }
+            },
+            {
+                id: 126, code: "FIRE", name: "Fire Whirl (Tornado de Fogo / Redemoinho Ígneo)",
+                category: "Tornados & Vórtices", metric: "Temperaturas > 1.000 °C",
+                composition: "Núcleo de chamas, gases quentes e cinzas", weatherShort: "Incêndios florestais intensos ou urbanos",
+                shortDesc: "Vórtice vertical de fogo e fumaça formado quando o calor extremo de um incêndio encontra correntes de vento turbulentas.",
+                fullDesc: "O ar superaquecido sobe em espiral sugando oxigênio e chamas para um núcleo estreito que pode atingir dezenas de metros de altura.",
+                trivia: "Em casos extremos (como em 2018 na Califórnia), um incêndio gerou um verdadeiro tornado de fogo de escala EF3.",
+                visual: { sky: "fire", archetype: "firewhirl", variant: 1 }
+            },
+            {
+                id: 127, code: "STEAM", name: "Steam Devil (Redemoinho de Vapor)",
+                category: "Tornados & Vórtices", metric: "Ventos de 25 a 60 km/h",
+                composition: "Vórtice de névoa sobre água morna", weatherShort: "Ar ártico sobre lagos ou mares",
+                shortDesc: "Pequeno redemoinho vertical visível dentro de nevoeiro de vapor sobre águas quentes em dias muito frios.",
+                fullDesc: "Semelhante a um Dust Devil sobre a água, mas em vez de poeira ele torna-se visível pela condensação da névoa em rotação.",
+                trivia: "Frequentemente observado nos Grandes Lagos da América do Norte durante ondas de frio.",
+                visual: { sky: "fog", archetype: "steamdevil", variant: 1 }
+            },
+            {
+                id: 128, code: "SNOW-D", name: "Snow Devil (Redemoinho de Neve)",
+                category: "Tornados & Vórtices", metric: "Ventos de 30 a 80 km/h",
+                composition: "Vórtice de cristais de neve solta", weatherShort: "Vento sobre neve fresca em dias claros",
+                shortDesc: "Coluna giratória brilhante de neve pulverizada levantada do solo por correntes convectivas ou turbulência.",
+                fullDesc: "Ocorre quando o Sol aquece manchas escuras no solo nevado ou quando o vento contorna obstáculos, girando a neve seca.",
+                trivia: "Brilha intensamente sob a luz baixa do Sol de inverno.",
+                visual: { sky: "polar", archetype: "snowdevil", variant: 1 }
+            },
+            {
+                id: 129, code: "SNOWNADO", name: "Snownado (Tornado Invernal / Tromba de Neve)",
+                category: "Tornados & Vórtices", metric: "Ventos de 90 a 160 km/h",
+                composition: "Vórtice convectivo sob tempestade de neve", weatherShort: "Instabilidade severa de inverno / efeito lago",
+                shortDesc: "Fenômeno raríssimo em que um funil tornádico se forma durante uma tempestade de neve ou squall invernal.",
+                fullDesc: "Exige forte cisalhamento e instabilidade mesmo com temperaturas abaixo de zero, erguendo neve em uma coluna rotativa.",
+                trivia: "É um dos eventos meteorológicos mais raros já documentados.",
+                visual: { sky: "polar", archetype: "snownado", variant: 1 }
+            },
+            {
+                id: 130, code: "BRINICLE", name: "Vórtice Criogênico / Brinicle (Dedo de Gelo)",
+                category: "Tornados & Vórtices", metric: "Pluma descendente hipersalina (-20 °C)",
+                composition: "Salmoura super-resfriada em espiral", weatherShort: "Congelamento marinho polar extremo",
+                shortDesc: "Análogo submarino polar de um tornado: pluma descendente de salmoura gelada que congela tudo o que toca ao descer.",
+                fullDesc: "Quando a água do mar congela na superfície polar, expulsa sal super-resfriado mais denso que afunda em vórtice formando uma estalactite oca de gelo.",
+                trivia: "Incluído como curiosidade extrema dos vórtices geofísicos polares.",
+                visual: { sky: "polar", archetype: "brinicle", variant: 1 }
+            },
+            {
+                id: 131, code: "MESO", name: "Mesociclone",
+                category: "Tornados & Vórtices", metric: "Diâmetro de 3 a 10 km",
+                composition: "Corrente ascendente profunda em rotação", weatherShort: "Supercélula ativa; risco de granizo e tornado",
+                shortDesc: "Vórtice de ar em rotação profunda dentro de uma tempestade convectiva (supercélula) que serve de motor para tornados.",
+                fullDesc: "Nasce quando o cisalhamento horizontal do vento é inclinado verticalmente pela poderosa corrente ascendente da tempestade.",
+                trivia: "Detectado por radares Doppler através da assinatura de velocidades opostas lado a lado.",
+                visual: { sky: "storm", archetype: "mesocyclone", variant: 1 }
+            },
+            {
+                id: 132, code: "MICRO", name: "Microburst (Microexplosão Descendente)",
+                category: "Tornados & Vórtices", metric: "Rajadas de até 240 km/h (< 4 km)",
+                composition: "Coluna violenta de ar frio descendente", weatherShort: "Ventos divergentes extremos em linha reta",
+                shortDesc: "Corrente descendente localizada e intensa que atinge o solo e se espalha radialmente em todas as direções com força de tornado.",
+                fullDesc: "Diferente de um tornado (que suga o ar para dentro em rotação), o Microburst empurra o ar para baixo e para fora.",
+                trivia: "Representa um dos maiores perigos para aeronaves em pouso ou decolagem.",
+                visual: { sky: "storm", archetype: "microburst", variant: 1 }
+            },
+            {
+                id: 133, code: "DERECHO", name: "Derecho (Tempestade de Vento em Linha Reta)",
+                category: "Tornados & Vórtices", metric: "Ventos > 93 km/h por > 400 km",
+                composition: "Sistema convectivo linear com vórtices de ponta", weatherShort: "Ventania generalizada de longa duração",
+                shortDesc: "Tempestade de vento generalizada e de longa duração associada a uma faixa de tempestades em rápido deslocamento (Bow Echo).",
+                fullDesc: "Produz danos extensos em linha reta por centenas de quilômetros, frequentemente gerando pequenos tornados em suas extremidades.",
+                trivia: "O nome vem do espanhol 'derecho' (reto), em oposição a 'tornado' (giratório).",
+                visual: { sky: "storm", archetype: "derecho", variant: 1 }
+            },
+            {
+                id: 134, code: "VORTEX-SHED", name: "Vórtice de Esteira (Wake Vortex)",
+                category: "Tornados & Vórtices", metric: "Pares de vórtices contra-rotativos",
+                composition: "Turbulência circular de ponta de asa", weatherShort: "Condensação visível em ar muito úmido",
+                shortDesc: "Par de pequenos tornados horizontais invisíveis ou visíveis gerados pelas pontas das asas de grandes aeronaves.",
+                fullDesc: "A diferença de pressão entre a parte inferior e superior da asa faz o ar enrolar-se em dois vórtices intensos atrás do avião.",
+                trivia: "Quando atravessam nuvens finas, esculpem espirais perfeitas na camada nublada.",
+                visual: { sky: "high", archetype: "wakevortex", variant: 1 }
+            },
+
+            // =========================================================================
+            // 7. ESCALA FUJITA APRIMORADA COMPLETA (EF0 A EF5) (135 a 140)
+            // =========================================================================
+            {
+                id: 135, code: "EF0", name: "Tornado EF0 (Danos Leves)",
+                category: "Tornados & Vórtices", metric: "Ventos: 105 – 137 km/h",
+                composition: "Escala Fujita Aprimorada • Grau 0", weatherShort: "Danos leves em telhados, galhos e placas",
+                shortDesc: "Categoria inicial da Escala Fujita Aprimorada, causando danos leves em telhas, calhas, galhos de árvores e placas.",
+                fullDesc: "Com rajadas estimadas de 3 segundos entre 105 e 137 km/h, os tornados EF0 quebram galhos rasos, tombam árvores de raízes superficiais e removem parcialmente telhas de casas.",
+                trivia: "Representam mais de 50% de todos os tornados registrados anualmente.",
+                visual: { sky: "tornado", archetype: "ef_scale", variant: 0 }
+            },
+            {
+                id: 136, code: "EF1", name: "Tornado EF1 (Danos Moderados)",
+                category: "Tornados & Vórtices", metric: "Ventos: 138 – 177 km/h",
+                composition: "Escala Fujita Aprimorada • Grau 1", weatherShort: "Destelhamentos severos e veículos empurrados",
+                shortDesc: "Tornado moderado capaz de arrancar grande parte de telhados, quebrar janelas e virar casas móveis não ancoradas.",
+                fullDesc: "Com ventos entre 138 e 177 km/h, causa perda severa de cobertura em residências, destrói garagens leves e empurra automóveis em movimento para fora das estradas.",
+                trivia: "É a partir do nível EF1 que a Escala Fujita Aprimorada substituiu a antiga Escala Fujita original em 2007.",
+                visual: { sky: "tornado", archetype: "ef_scale", variant: 1 }
+            },
+            {
+                id: 137, code: "EF2", name: "Tornado EF2 (Danos Consideráveis)",
+                category: "Tornados & Vórtices", metric: "Ventos: 178 – 217 km/h",
+                composition: "Escala Fujita Aprimorada • Grau 2", weatherShort: "Telhados inteiros arrancados e árvores partidas",
+                shortDesc: "Tornado forte que arranca telhados inteiros de casas bem construídas, destrói casas móveis e parte grandes árvores ao meio.",
+                fullDesc: "Ventos entre 178 e 217 km/h geram força suficiente para levantar carros leves do chão e transformar pequenos objetos em projéteis perigosos.",
+                trivia: "Marca o início da classificação de 'tornados fortes' na meteorologia.",
+                visual: { sky: "tornado", archetype: "ef_scale", variant: 2 }
+            },
+            {
+                id: 138, code: "EF3", name: "Tornado EF3 (Danos Severos)",
+                category: "Tornados & Vórtices", metric: "Ventos: 218 – 266 km/h",
+                composition: "Escala Fujita Aprimorada • Grau 3", weatherShort: "Andares inteiros destruídos e trens tombados",
+                shortDesc: "Tornado severo que destrói andares inteiros de casas sólidas, derruba paredes externas e tomba vagões de trem.",
+                fullDesc: "Com ventos de 218 a 266 km/h, arranca a maioria das árvores de uma floresta, ergue veículos pesados e causa danos graves em edifícios comerciais.",
+                trivia: "Exige abrigo imediato em porões ou cômodos internos sem janelas no andar térreo.",
+                visual: { sky: "tornado", archetype: "ef_scale", variant: 3 }
+            },
+            {
+                id: 139, code: "EF4", name: "Tornado EF4 (Danos Devastadores)",
+                category: "Tornados & Vórtices", metric: "Ventos: 267 – 322 km/h",
+                composition: "Escala Fujita Aprimorada • Grau 4", weatherShort: "Casas niveladas e carros arremessados",
+                shortDesc: "Tornado violento que nivela completamente casas bem construídas e arremessa automóveis como mísseis.",
+                fullDesc: "Com ventos entre 267 e 322 km/h, estruturas com fundações fracas são sopradas para longe e árvores grandes são descascadas pelo impacto de detritos.",
+                trivia: "Menos de 1% de todos os tornados atingem intensidade EF4 ou superior.",
+                visual: { sky: "tornado", archetype: "ef_scale", variant: 4 }
+            },
+            {
+                id: 140, code: "EF5", name: "Tornado EF5 (Danos Incríveis / Catastróficos)",
+                category: "Tornados & Vórtices", metric: "Ventos: > 322 km/h (Mais de 200 mph)",
+                composition: "Escala Fujita Aprimorada • Grau Máximo 5", weatherShort: "Destruição total até a fundação; asfalto arrancado",
+                shortDesc: "O grau máximo de violência atmosférica na Terra: varre casas sólidas até as fundações de concreto e deforma arranha-céus.",
+                fullDesc: "Com ventos superiores a 322 km/h (podendo ultrapassar 480 km/h em rajadas internas), um EF5 arranca árvores com raízes, descasca o asfalto das rodovias e arremessa veículos pesados por centenas de metros.",
+                trivia: "O tornado de Bridge Creek–Moore (1999) registrou ventos por radar Doppler de 517 km/h — o vento mais rápido já medido na superfície da Terra.",
+                visual: { sky: "tornado", archetype: "ef_scale", variant: 5 }
+            }
+        ];
+
+        /**
+         * MOTOR PROCEDURAL DE ILUSTRAÇÕES SVG EXCLUSIVAS (ZERO REPETIÇÃO ENTRE OS 140 ITENS)
+         * Combina paletas atmosféricas, arquétipos físicos e variações determinísticas baseadas no ID e variant.
+         */
+        function generatePhenomenonSVG(item, isLarge = false) {
+            const uid = `p_${item.id}_${isLarge ? 'lg' : 'sm'}`;
+            const v = item.visual.variant || 1;
+            const arch = item.visual.archetype;
+            const idShift = ((item.id * 37) % 60) - 30; // Deslocamento sutil único por item
+
+            const skies = {
+                high:     { top: '#0284c7', mid: '#38bdf8', bot: '#bae6fd', glow: '#fef08a' },
+                mid:      { top: '#0369a1', mid: '#60a5fa', bot: '#dbeafe', glow: '#fde68a' },
+                low:      { top: '#334155', mid: '#64748b', bot: '#cbd5e1', glow: '#f1f5f9' },
+                vert:     { top: '#0369a1', mid: '#0ea5e9', bot: '#e0f2fe', glow: '#fbbf24' },
+                storm:    { top: '#0f172a', mid: '#1e293b', bot: '#475569', glow: '#f59e0b' },
+                sunset:   { top: '#1e1b4b', mid: '#7c2d12', bot: '#fb923c', glow: '#fde047' },
+                polar:    { top: '#020617', mid: '#1e1b4b', bot: '#312e81', glow: '#38bdf8' },
+                night:    { top: '#020617', mid: '#090d16', bot: '#172554', glow: '#7dd3fc' },
+                fire:     { top: '#1c1917', mid: '#7c2d12', bot: '#ea580c', glow: '#facc15' },
+                fog:      { top: '#475569', mid: '#94a3b8', bot: '#e2e8f0', glow: '#ffffff' },
+                tornado:  { top: '#090d16', mid: '#1e293b', bot: '#334155', glow: '#f59e0b' },
+                waterspout:{ top: '#0c4a6e', mid: '#0284c7', bot: '#0369a1', glow: '#bae6fd' },
+                desert:   { top: '#0284c7', mid: '#38bdf8', bot: '#fde68a', glow: '#f59e0b' }
+            };
+
+            const pal = skies[item.visual.sky] || skies.high;
+            let content = '';
+
+            // --- ARQUÉTIPOS VISUAIS PROCEDURAIS ---
+            if (arch === 'cirrus' || arch === 'intortus') {
+                let paths = '';
+                for (let i = 0; i < 6; i++) {
+                    const y = 30 + i * 20;
+                    const wave = arch === 'intortus' ? ((i % 2 === 0 ? 18 : -18) + v * 4) : (8 + v * 3);
+                    paths += `<path d="M${15 + (i*7)%30} ${y} Q ${140 + idShift} ${y - wave}, ${260} ${y + wave*0.6} T ${385} ${y - 12}" stroke="#ffffff" stroke-width="${3.2 - i*0.3}" fill="none" stroke-linecap="round" opacity="${0.92 - i*0.08}"/>`;
+                }
+                content = `<g filter="url(#blur_${uid})">${paths}</g>`;
+            }
+            else if (arch === 'uncinus') {
+                let hooks = '';
+                for (let i = 0; i < 4; i++) {
+                    const x = 55 + i * 75 + (idShift * 0.3);
+                    const y = 115 - i * 12;
+                    hooks += `<path d="M${x - 40} ${y + 25} Q ${x + 15} ${y}, ${x + 55} ${y - 35} Q ${x + 75} ${y - 50}, ${x + 62} ${y - 60} Q ${x + 52} ${y - 66}, ${x + 48} ${y - 54}" stroke="#ffffff" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.92"/>`;
+                }
+                content = hooks;
+            }
+            else if (arch === 'spissatus') {
+                content = `
+                    <g filter="url(#blur_${uid})">
+                        <ellipse cx="${200 + idShift*0.5}" cy="78" rx="145" ry="28" fill="#cbd5e1" opacity="0.9"/>
+                        <ellipse cx="${175 + idShift*0.4}" cy="68" rx="105" ry="20" fill="#ffffff" opacity="0.95"/>
+                        <ellipse cx="${240 - idShift*0.3}" cy="86" rx="90" ry="18" fill="#94a3b8" opacity="0.8"/>
+                    </g>`;
+            }
+            else if (arch === 'vertebratus') {
+                let ribs = `<path d="M40 120 Q 200 85, 360 55" stroke="#ffffff" stroke-width="3.5" fill="none"/>`;
+                for (let i = 0; i < 10; i++) {
+                    const x = 65 + i * 28;
+                    const y = 115 - i * 6;
+                    ribs += `<line x1="${x-14}" y1="${y-22}" x2="${x+14}" y2="${y+22}" stroke="#ffffff" stroke-width="2.2" opacity="0.85" stroke-linecap="round"/>`;
+                }
+                content = ribs;
+            }
+            else if (arch === 'cirrocumulus' || arch === 'altocumulus' || arch === 'perlucidus') {
+                const isMid = arch !== 'cirrocumulus';
+                const cols = isMid ? 7 : 13;
+                const rows = isMid ? 4 : 5;
+                const rx = isMid ? 22 : 10;
+                const ry = isMid ? 11 : 5;
+                let puffs = '';
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        if (arch === 'perlucidus' && (r + c + v) % 4 === 0) continue; // Frestas de céu azul
+                        const cx = 28 + c * (360 / cols) + ((r % 2) * (180 / cols)) + (idShift * 0.15);
+                        const cy = 32 + r * (115 / rows);
+                        if (isMid) {
+                            puffs += `<ellipse cx="${cx}" cy="${cy+4}" rx="${rx}" ry="${ry}" fill="#64748b" opacity="0.55"/>`;
+                        }
+                        puffs += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#ffffff" opacity="${0.78 + ((r+c+v)%3)*0.08}"/>`;
+                    }
+                }
+                content = puffs;
+            }
+            else if (arch === 'cirrostratus' || arch === 'sundog' || arch === 'circumzenithal') {
+                content = `<rect width="400" height="180" fill="#ffffff" opacity="0.22"/>
+                           <circle cx="${200 + idShift*0.4}" cy="88" r="54" fill="none" stroke="#ffffff" stroke-width="3.5" opacity="0.65" filter="url(#blur_${uid})"/>
+                           <circle cx="${200 + idShift*0.4}" cy="88" r="10" fill="#fef08a"/>`;
+                if (arch === 'sundog') {
+                    content += `<circle cx="${146 + idShift*0.4}" cy="88" r="7" fill="#fde047" opacity="0.9"/><circle cx="${254 + idShift*0.4}" cy="88" r="7" fill="#38bdf8" opacity="0.9"/>`;
+                }
+                if (arch === 'circumzenithal') {
+                    content += `<path d="M110 25 Q 200 72, 290 25" stroke="#f43f5e" stroke-width="4" fill="none"/>
+                                <path d="M114 28 Q 200 76, 286 28" stroke="#facc15" stroke-width="3" fill="none"/>
+                                <path d="M118 31 Q 200 80, 282 31" stroke="#38bdf8" stroke-width="3" fill="none"/>`;
+                }
+            }
+            else if (arch === 'altostratus' || arch === 'translucidus' || arch === 'opacus' || arch === 'stratus' || arch === 'nebulosus') {
+                const op = arch === 'opacus' ? 0.92 : (arch === 'translucidus' ? 0.55 : 0.78);
+                const fill = arch === 'opacus' ? '#475569' : '#cbd5e1';
+                content = `<rect y="10" width="400" height="170" fill="${fill}" opacity="${op}"/>`;
+                if (arch === 'translucidus' || arch === 'altostratus') {
+                    content += `<circle cx="${200 + idShift}" cy="75" r="24" fill="#ffffff" opacity="0.6" filter="url(#blur_${uid})"/>`;
+                }
+            }
+            else if (arch === 'stratocumulus') {
+                let rolls = '';
+                for (let i = 0; i < 5; i++) {
+                    const cx = 40 + i * 85 + (v * 8);
+                    const cy = 85 + ((i + v) % 2) * 14;
+                    rolls += `<ellipse cx="${cx}" cy="${cy+6}" rx="68" ry="24" fill="#475569"/>
+                              <ellipse cx="${cx}" cy="${cy}" rx="65" ry="20" fill="#e2e8f0"/>`;
+                }
+                content = rolls;
+            }
+            else if (arch === 'nimbostratus' || arch === 'praecipitatio') {
+                let rain = '';
+                for (let i = 0; i < 16; i++) {
+                    const rx = 25 + i * 23;
+                    rain += `<line x1="${rx}" y1="95" x2="${rx - 18}" y2="178" stroke="#bae6fd" stroke-width="1.6" opacity="0.55" stroke-dasharray="7 5"/>`;
+                }
+                content = `<rect width="400" height="102" fill="#1e293b"/>
+                           <path d="M0 92 Q 110 112, 210 95 T 400 102 L 400 0 L 0 0 Z" fill="#0f172a"/>
+                           ${rain}`;
+            }
+            else if (arch === 'cumulus' || arch === 'humilis' || arch === 'congestus') {
+                const scaleY = arch === 'humilis' ? 0.55 : (arch === 'congestus' ? 1.45 : 1.0);
+                const baseY = 142;
+                content = `
+                    <g transform="translate(${idShift*0.4}, ${baseY * (1 - scaleY)}) scale(1, ${scaleY})">
+                        <path d="M90 142 L 310 142 C 322 142, 324 118, 304 112 C 310 88, 282 74, 262 82 C 254 48, 212 36, 192 56 C 172 36, 132 52, 128 84 C 105 80, 84 96, 92 114 C 75 120, 78 142, 90 142 Z" fill="#94a3b8"/>
+                        <path d="M94 136 L 306 136 C 316 136, 318 114, 300 108 C 306 86, 280 72, 260 80 C 252 46, 212 34, 192 54 C 172 34, 134 50, 130 82 C 108 78, 88 94, 96 112 C 80 118, 82 136, 94 136 Z" fill="#ffffff"/>
+                    </g>`;
+            }
+            else if (arch === 'cumulonimbus' || arch === 'calvus') {
+                const hasAnvil = arch === 'cumulonimbus';
+                content = `
+                    <g transform="translate(${idShift*0.25}, 0)">
+                        ${hasAnvil ? `<path d="M45 28 Q 200 14, 365 26 Q 375 46, 320 52 L 250 64 L 258 140 L 142 140 L 150 64 L 85 50 Q 38 44, 45 28 Z" fill="#f8fafc"/>` : `<path d="M125 140 L 275 140 C 285 95, 265 40, 200 32 C 135 40, 115 95, 125 140 Z" fill="#f8fafc"/>`}
+                        <rect x="132" y="132" width="136" height="16" rx="8" fill="#1e293b"/>
+                        <polyline points="205,146 190,162 204,162 192,178" fill="none" stroke="#fde047" stroke-width="2.8" stroke-linecap="round"/>
+                    </g>`;
+            }
+            else if (arch === 'lenticularis' || arch === 'capcloud' || arch === 'banner' || arch === 'tablecloth') {
+                content = `<polygon points="85,180 200,115 315,180" fill="#1e293b"/>`;
+                if (arch === 'lenticularis') {
+                    content += `<ellipse cx="200" cy="82" rx="115" ry="14" fill="#ffffff"/>
+                                <ellipse cx="200" cy="65" rx="82" ry="10" fill="#e2e8f0"/>
+                                <ellipse cx="200" cy="51" rx="48" ry="7" fill="#ffffff"/>`;
+                } else if (arch === 'capcloud') {
+                    content += `<path d="M148 138 Q 200 96, 252 138 Q 200 116, 148 138 Z" fill="#ffffff"/>`;
+                } else if (arch === 'banner') {
+                    content += `<path d="M200 116 Q 265 104, 345 114 Q 290 128, 200 124 Z" fill="#ffffff" opacity="0.92"/>`;
+                } else {
+                    content += `<path d="M115 125 L 285 125 L 305 162 L 265 162 L 255 136 L 145 136 L 135 162 L 95 162 Z" fill="#ffffff" opacity="0.92"/>`;
+                }
+            }
+            else if (arch === 'mammatus') {
+                let lobes = `<rect width="400" height="75" fill="#334155"/>`;
+                for (let i = 0; i < 7; i++) {
+                    const cx = 42 + i * 53;
+                    const cy = 76 + ((i + v) % 2) * 10;
+                    lobes += `<circle cx="${cx}" cy="${cy}" r="28" fill="#475569"/>
+                              <circle cx="${cx-3}" cy="${cy-3}" r="24" fill="#fed7aa" opacity="0.88"/>`;
+                }
+                content = lobes;
+            }
+            else if (arch === 'kelvin') {
+                let curls = `<rect y="116" width="400" height="22" fill="#f8fafc"/>`;
+                for (let i = 0; i < 4; i++) {
+                    const x = 55 + i * 82;
+                    curls += `<path d="M${x} 116 C ${x+5} 78, ${x+44} 70, ${x+50} 92 C ${x+54} 102, ${x+40} 106, ${x+36} 96 C ${x+33} 88, ${x+18} 95, ${x+22} 116 Z" fill="#ffffff"/>`;
+                }
+                content = curls;
+            }
+            else if (arch === 'asperitas') {
+                content = `<path d="M0 0 L 400 0 L 400 112 Q 335 142, 275 104 T 150 126 T 35 98 L 0 116 Z" fill="#1e293b"/>
+                           <path d="M0 68 Q 75 118, 145 84 T 275 110 T 400 82 L 400 106 Q 330 132, 265 98 T 140 120 T 0 96 Z" fill="#94a3b8"/>`;
+            }
+            else if (arch === 'nacreous' || arch === 'iridescent') {
+                content = `
+                    <defs>
+                        <linearGradient id="irid_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f472b6"/>
+                            <stop offset="35%" stop-color="#38bdf8"/>
+                            <stop offset="70%" stop-color="#a7f3d0"/>
+                            <stop offset="100%" stop-color="#fde047"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="${200 + idShift*0.4}" cy="84" rx="130" ry="26" fill="url(#irid_${uid})" opacity="0.94" filter="url(#blur_${uid})"/>
+                    <ellipse cx="${200 + idShift*0.4}" cy="84" rx="90" ry="14" fill="#ffffff" opacity="0.65"/>`;
+            }
+            else if (arch === 'noctilucent' || arch === 'polarvortex' || arch === 'spacejelly') {
+                if (arch === 'spacejelly') {
+                    content = `<path d="M90 85 Q 200 20, 340 60 Q 260 110, 90 85 Z" fill="#38bdf8" opacity="0.55" filter="url(#blur_${uid})"/>
+                               <circle cx="330" cy="60" r="8" fill="#ffffff"/>`;
+                } else {
+                    content = `<circle cx="65" cy="25" r="1.4" fill="#fff"/><circle cx="325" cy="30" r="1.5" fill="#fff"/>
+                               <path d="M10 112 Q 130 90, 240 105 T 390 86" stroke="#7dd3fc" stroke-width="4.5" fill="none" filter="url(#blur_${uid})"/>
+                               <path d="M25 124 Q 160 104, 275 118 T 385 102" stroke="#e0f2fe" stroke-width="3" fill="none"/>`;
+                }
+            }
+            else if (arch === 'morningglory' || arch === 'roll') {
+                content = `<rect x="20" y="72" width="360" height="34" rx="17" fill="#475569"/>
+                           <rect x="20" y="70" width="360" height="23" rx="11.5" fill="#f8fafc"/>`;
+            }
+            else if (arch === 'shelf' || arch === 'murus' || arch === 'cauda' || arch === 'flumen') {
+                content = `<path d="M0 0 L 400 0 L 400 68 Q 200 95, 0 68 Z" fill="#0f172a"/>`;
+                if (arch === 'shelf') {
+                    content += `<path d="M20 68 Q 200 112, 380 68 Q 350 96, 200 128 Q 50 96, 20 68 Z" fill="#475569"/>
+                                <path d="M40 82 Q 200 122, 360 82 Q 335 104, 200 132 Q 65 104, 40 82 Z" fill="#94a3b8"/>`;
+                } else {
+                    content += `<rect x="125" y="65" width="150" height="36" rx="10" fill="#334155"/>`;
+                    if (arch === 'cauda') content += `<path d="M270 82 L 385 76 L 385 92 L 270 96 Z" fill="#475569"/>`;
+                    if (arch === 'flumen') content += `<path d="M15 74 L 130 82 L 130 96 L 15 88 Z" fill="#64748b"/>`;
+                }
+            }
+            else if (arch === 'pileus' || arch === 'velum') {
+                content = `<path d="M125 160 L 275 160 C 280 125, 255 95, 232 92 C 228 65, 172 65, 168 92 C 145 95, 120 125, 125 160 Z" fill="#ffffff"/>
+                           <path d="M${arch === 'velum' ? 75 : 132} 66 Q 200 35, ${arch === 'velum' ? 325 : 268} 66 Q 200 52, ${arch === 'velum' ? 75 : 132} 66 Z" fill="#fef08a"/>`;
+            }
+            else if (arch === 'virga' || arch === 'jellyfish') {
+                content = `<ellipse cx="200" cy="55" rx="${arch === 'jellyfish' ? 75 : 125}" ry="25" fill="#ffffff"/>
+                           <g stroke="#e2e8f0" stroke-width="2" opacity="0.7" stroke-linecap="round">
+                               <path d="M150 76 Q 140 110, 122 145"/><path d="M180 78 Q 172 115, 155 152"/>
+                               <path d="M210 78 Q 202 115, 185 152"/><path d="M240 76 Q 232 110, 215 145"/>
+                           </g>`;
+            }
+            else if (arch === 'pyrocumulus' || arch === 'pyrocb') {
+                content = `<path d="M150 180 L 175 110 L 225 110 L 250 180 Z" fill="#475569" opacity="0.85"/>
+                           <circle cx="200" cy="65" r="42" fill="#f8fafc"/>
+                           <circle cx="166" cy="84" r="32" fill="#e2e8f0"/>
+                           <circle cx="234" cy="84" r="32" fill="#e2e8f0"/>
+                           ${arch === 'pyrocb' ? `<ellipse cx="200" cy="30" rx="125" ry="16" fill="#f1f5f9"/>` : ''}
+                           <ellipse cx="200" cy="176" rx="68" ry="11" fill="#f97316"/>`;
+            }
+            else if (arch === 'contrail' || arch === 'homomutatus' || arch === 'distrail' || arch === 'shiptrack') {
+                if (arch === 'distrail') {
+                    content = `<rect y="35" width="400" height="110" fill="#e2e8f0" opacity="0.85"/>
+                               <line x1="20" y1="155" x2="380" y2="25" stroke="#0284c7" stroke-width="14"/>`;
+                } else {
+                    const w = arch === 'homomutatus' ? 16 : 5;
+                    content = `<line x1="30" y1="150" x2="365" y2="30" stroke="#ffffff" stroke-width="${w}" stroke-linecap="round" ${arch === 'homomutatus' ? `filter="url(#blur_${uid})"` : ''}/>
+                               <line x1="70" y1="165" x2="385" y2="52" stroke="#ffffff" stroke-width="${w*0.7}" opacity="0.8" stroke-linecap="round"/>`;
+                }
+            }
+            else if (arch === 'cavum' || arch === 'lacunosus' || arch === 'actinoform' || arch === 'karman') {
+                if (arch === 'cavum') {
+                    content = `<rect y="20" width="400" height="140" fill="#e2e8f0" opacity="0.88"/>
+                               <ellipse cx="200" cy="90" rx="95" ry="42" fill="#0284c7"/>
+                               <path d="M180 85 Q 200 105, 220 85 L 205 122 Z" fill="#ffffff"/>`;
+                } else if (arch === 'lacunosus') {
+                    content = `<rect y="25" width="400" height="130" fill="#f1f5f9" opacity="0.88"/>
+                               <circle cx="110" cy="70" r="18" fill="${pal.mid}"/><circle cx="200" cy="65" r="22" fill="${pal.mid}"/>
+                               <circle cx="290" cy="75" r="18" fill="${pal.mid}"/><circle cx="155" cy="115" r="20" fill="${pal.mid}"/>
+                               <circle cx="250" cy="115" r="19" fill="${pal.mid}"/>`;
+                } else {
+                    content = `<circle cx="150" cy="75" r="26" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="18 8"/>
+                               <circle cx="255" cy="105" r="26" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="18 8"/>`;
+                }
+            }
+            else if (arch === 'undulatus' || arch === 'radiatus' || arch === 'duplicatus' || arch === 'castellanus' || arch === 'floccus' || arch === 'fractus' || arch === 'pannus') {
+                if (arch === 'undulatus') {
+                    let wv = '';
+                    for (let i = 0; i < 6; i++) wv += `<path d="M-10 ${30+i*20} Q 100 ${18+i*20}, 200 ${30+i*20} T 410 ${30+i*20}" stroke="#ffffff" stroke-width="8" fill="none" opacity="0.85"/>`;
+                    content = wv;
+                } else if (arch === 'radiatus') {
+                    content = `<g fill="#ffffff" opacity="0.9">
+                        <polygon points="200,32 15,168 70,168"/><polygon points="200,32 120,168 172,168"/>
+                        <polygon points="200,32 228,168 280,168"/><polygon points="200,32 330,168 385,168"/>
+                    </g>`;
+                } else if (arch === 'duplicatus') {
+                    content = `<ellipse cx="175" cy="64" rx="135" ry="22" fill="#ffffff"/>
+                               <ellipse cx="225" cy="96" rx="140" ry="24" fill="#94a3b8"/>
+                               <ellipse cx="225" cy="92" rx="135" ry="20" fill="#e2e8f0"/>`;
+                } else if (arch === 'castellanus') {
+                    content = `<rect x="65" y="104" width="270" height="16" rx="8" fill="#cbd5e1"/>
+                               <rect x="85" y="68" width="32" height="44" rx="14" fill="#fff"/><rect x="145" y="54" width="36" height="58" rx="16" fill="#fff"/>
+                               <rect x="210" y="62" width="34" height="50" rx="15" fill="#fff"/><rect x="272" y="72" width="30" height="40" rx="13" fill="#fff"/>`;
+                } else {
+                    content = `<circle cx="105" cy="75" r="18" fill="#ffffff"/><circle cx="195" cy="62" r="22" fill="#e2e8f0"/><circle cx="290" cy="82" r="19" fill="#ffffff"/>`;
+                }
+            }
+            else if (arch === 'fog' || arch === 'orographic_fog' || arch === 'seasmoke' || arch === 'cataract' || arch === 'silva') {
+                content = `<rect y="85" width="400" height="95" fill="#ffffff" opacity="0.72" filter="url(#blur_${uid})"/>
+                           <path d="M0 110 Q 140 90, 280 112 T 400 100 L 400 180 L 0 180 Z" fill="#f1f5f9" opacity="0.85"/>`;
+            }
+            else if (arch === 'horseshoe' || arch === 'wakevortex' || arch === 'crownflash') {
+                if (arch === 'horseshoe') {
+                    content = `<path d="M145 125 C 145 55, 255 55, 255 125" stroke="#ffffff" stroke-width="14" fill="none" stroke-linecap="round"/>`;
+                } else if (arch === 'crownflash') {
+                    content = `<circle cx="200" cy="115" r="55" fill="#f8fafc"/>
+                               <polygon points="200,60 155,10 185,10" fill="#fde047" opacity="0.85"/>
+                               <polygon points="200,60 225,8 255,14" fill="#38bdf8" opacity="0.85"/>`;
+                } else {
+                    content = `<path d="M40 120 Q 120 65, 200 110 T 360 75" stroke="#ffffff" stroke-width="6" fill="none"/>`;
+                }
+            }
+            // --- TORNADOS E VÓRTICES (113 a 140) ---
+            else {
+                const isWater = arch === 'waterspout';
+                const isFire = arch === 'firewhirl';
+                const isDust = arch === 'dustdevil' || arch === 'gustnado' || arch === 'steamdevil' || arch === 'snowdevil';
+                const groundColor = isWater ? '#0284c7' : (isDust && arch === 'dustdevil' ? '#b45309' : '#1e293b');
+                const funnelColor = isFire ? '#f97316' : (isDust && arch === 'dustdevil' ? '#d97706' : (isDust && arch === 'snowdevil' ? '#f8fafc' : '#cbd5e1'));
+
+                // Nuvem mãe superior (exceto dust devil)
+                let topCloud = isDust ? '' : `<path d="M0 0 L 400 0 L 400 52 Q 200 72, 0 52 Z" fill="#0f172a"/>`;
+                let funnelSVG = '';
+
+                if (arch === 'wedge' || (arch === 'ef_scale' && v >= 4)) {
+                    funnelSVG = `<polygon points="85,48 315,48 275,162 125,162" fill="#475569"/>
+                                 <polygon points="110,48 290,48 258,162 142,162" fill="#94a3b8" opacity="0.85"/>`;
+                } else if (arch === 'rope' || (arch === 'ef_scale' && v === 0)) {
+                    funnelSVG = `<path d="M192 48 Q 225 90, 175 125 T 205 162" stroke="${funnelColor}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+                } else if (arch === 'stovepipe' || (arch === 'ef_scale' && v === 3)) {
+                    funnelSVG = `<polygon points="155,48 245,48 240,162 160,162" fill="${funnelColor}"/>`;
+                } else if (arch === 'multivortex') {
+                    funnelSVG = `<polygon points="150,48 205,48 185,162 165,162" fill="#cbd5e1"/>
+                                 <polygon points="195,48 250,48 235,162 215,162" fill="#94a3b8"/>`;
+                } else if (arch === 'satellite') {
+                    funnelSVG = `<polygon points="155,48 225,48 205,162 175,162" fill="#cbd5e1"/>
+                                 <path d="M265 48 Q 285 105, 260 162" stroke="#f8fafc" stroke-width="8" fill="none"/>`;
+                } else if (arch === 'rainwrapped') {
+                    funnelSVG = `<polygon points="155,48 245,48 225,162 175,162" fill="#334155"/>
+                                 <rect x="90" y="48" width="220" height="114" fill="#64748b" opacity="0.72"/>`;
+                } else if (arch === 'mesocyclone' || arch === 'microburst' || arch === 'derecho') {
+                    funnelSVG = `<ellipse cx="200" cy="65" rx="115" ry="22" fill="#334155"/>
+                                 <path d="M120 95 Q 200 135, 280 95" stroke="#f59e0b" stroke-width="4" fill="none" stroke-dasharray="8 6"/>`;
+                } else if (arch === 'brinicle') {
+                    funnelSVG = `<polygon points="175,20 225,20 205,155 195,155" fill="#bae6fd" opacity="0.9"/>`;
+                } else {
+                    // Cone / Landspout / Waterspout / Dust Devil / Fire Whirl / EF1-EF2
+                    const topW = isDust ? 48 : 88;
+                    const botW = isDust ? 16 : 24;
+                    funnelSVG = `<polygon points="${200 - topW},48 ${200 + topW},48 ${200 + botW},162 ${200 - botW},162" fill="${funnelColor}"/>`;
+                    if (isFire) {
+                        funnelSVG += `<polygon points="180,75 220,75 208,162 192,162" fill="#fde047"/>`;
+                    }
+                }
+
+                // Nuvem de detritos / spray na base + solo/mar
+                const debrisColor = isWater ? '#e0f2fe' : (isFire ? '#fb923c' : '#94a3b8');
+                const efBadge = arch === 'ef_scale' ? `<rect x="168" y="12" width="64" height="22" rx="6" fill="#f59e0b"/><text x="200" y="27" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="13" fill="#090d16">ESCALA EF${v}</text>` : '';
+
+                content = `
+                    ${topCloud}
+                    ${funnelSVG}
+                    <ellipse cx="200" cy="160" rx="52" ry="12" fill="${debrisColor}" opacity="0.78"/>
+                    <rect y="160" width="400" height="20" fill="${groundColor}"/>
+                    ${efBadge}
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
+                    <defs>
+                        <linearGradient id="sky_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="${pal.top}"/>
+                            <stop offset="56%" stop-color="${pal.mid}"/>
+                            <stop offset="100%" stop-color="${pal.bot}"/>
+                        </linearGradient>
+                        <filter id="blur_${uid}" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="3.2"/>
+                        </filter>
+                    </defs>
+                    <rect width="400" height="180" fill="url(#sky_${uid})"/>
+                    <circle cx="${335 - (item.id % 50)}" cy="35" r="22" fill="${pal.glow}" opacity="0.22" filter="url(#blur_${uid})"/>
+                    ${content}
+                </svg>
+            `;
+        }
+
+        // --- ESTADO & CONTROLES ---
+        let currentFilter = 'Todos';
+        let currentSearch = '';
+        let filteredItems = [...rawPhenomena];
+
+        const gridEl = document.getElementById('cloudsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const dynamicCountBadge = document.getElementById('dynamicCountBadge');
+        const headerCounter = document.getElementById('headerCounter');
+        const activeFilterLabel = document.getElementById('activeFilterLabel');
+        const emptyState = document.getElementById('emptyState');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        function normalizeText(str) {
+            return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        function getCategoryStyles(category) {
+            switch (category) {
+                case 'Nuvens Altas':
+                    return 'bg-sky-500/20 text-sky-300 border-sky-400/40';
+                case 'Nuvens Médias':
+                    return 'bg-blue-500/20 text-blue-300 border-blue-400/40';
+                case 'Nuvens Baixas':
+                    return 'bg-slate-600/40 text-slate-200 border-slate-400/40';
+                case 'Desenvolvimento Vertical':
+                    return 'bg-indigo-500/25 text-indigo-300 border-indigo-400/40';
+                case 'Raras & Especiais':
+                    return 'bg-purple-500/25 text-purple-300 border-purple-400/40';
+                case 'Tornados & Vórtices':
+                    return 'bg-amber-500/25 text-amber-300 border-amber-400/50';
+                default:
+                    return 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40';
+            }
+        }
+
+        function renderGrid() {
+            const query = normalizeText(currentSearch.trim());
+
+            filteredItems = rawPhenomena.filter(item => {
+                const matchesCat = currentFilter === 'Todos' || item.category === currentFilter;
+                if (!matchesCat) return false;
+                if (!query) return true;
+
+                const corpus = normalizeText(
+                    `${item.name} ${item.commonName} ${item.code} ${item.category} ${item.metric} ${item.shortDesc} ${item.weatherShort} ${item.composition}`
+                );
+                return corpus.includes(query);
+            });
+
+            const count = filteredItems.length;
+            dynamicCountBadge.textContent = count;
+            headerCounter.textContent = `${count} de 140 formações`;
+
+            activeFilterLabel.innerHTML = `Categoria: <span class="font-semibold text-cyan-300">${currentFilter}</span>${query ? ` • Pesquisa: "<span class="text-amber-300 font-semibold">${currentSearch}</span>"` : ''}`;
+
+            if (count === 0) {
+                gridEl.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            gridEl.innerHTML = filteredItems.map(item => {
+                const isTornado = item.category === 'Tornados & Vórtices';
+                return `
+                    <article 
+                        onclick="openModal(${item.id})" 
+                        class="atmos-card ${isTornado ? 'tornado-card' : ''} group cursor-pointer rounded-3xl overflow-hidden border border-slate-800 shadow-lg flex flex-col justify-between"
+                    >
+                        <div>
+                            <!-- Ilustração SVG Exclusiva -->
+                            <div class="relative h-44 w-full overflow-hidden bg-slate-950 border-b border-slate-800/80">
+                                <div class="w-full h-full group-hover:scale-105 transition-transform duration-500">
+                                    ${generatePhenomenonSVG(item, false)}
+                                </div>
+                                <!-- Número e Código -->
+                                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-950/75 text-slate-300 backdrop-blur-md">
+                                        #${String(item.id).padStart(3, '0')}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-950/80 text-cyan-300 border border-cyan-500/30 backdrop-blur-md">
+                                        ${item.code}
+                                    </span>
+                                </div>
+                                <!-- Badge de Categoria -->
+                                <span class="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full text-[11px] font-bold border backdrop-blur-md ${getCategoryStyles(item.category)}">
+                                    ${item.category}
+                                </span>
+                            </div>
+
+                            <!-- Textos -->
+                            <div class="p-5">
+                                <h2 class="font-display font-bold text-base sm:text-lg text-white group-hover:text-cyan-300 transition-colors leading-snug">
+                                    ${item.name}
+                                </h2>
+                                <p class="text-xs font-semibold ${isTornado ? 'text-amber-400' : 'text-cyan-400/90'} mb-2">
+                                    ${item.commonName}
+                                </p>
+                                <p class="text-xs sm:text-sm text-slate-400 line-clamp-3 leading-relaxed">
+                                    ${item.shortDesc}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Rodapé do Card -->
+                        <div class="px-5 pb-4 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold text-slate-300 truncate" title="${item.metric}">
+                                ${isTornado ? '🌪️' : '📏'} ${item.metric}
+                            </span>
+                            <span class="shrink-0 text-xs font-bold ${isTornado ? 'text-amber-400' : 'text-cyan-400'} group-hover:translate-x-0.5 transition-transform">
+                                Inspecionar →
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Eventos de Busca
+        searchInput.addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', currentSearch.length === 0);
+            renderGrid();
+        });
+
+        function clearSearch() {
+            currentSearch = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            searchInput.focus();
+            renderGrid();
+        }
+
+        // Eventos de Filtro
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-cyan-500', 'text-slate-950', 'shadow-lg', 'shadow-cyan-500/25');
+                    b.classList.add('bg-slate-900/90');
+                });
+                btn.classList.remove('bg-slate-900/90');
+                btn.classList.add('bg-cyan-500', 'text-slate-950', 'shadow-lg', 'shadow-cyan-500/25');
+
+                currentFilter = btn.dataset.filter;
+                renderGrid();
+            });
+        });
+
+        function resetFilters() {
+            currentSearch = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            currentFilter = 'Todos';
+            filterBtns.forEach(b => {
+                b.classList.remove('bg-cyan-500', 'text-slate-950', 'shadow-lg', 'shadow-cyan-500/25');
+                b.classList.add('bg-slate-900/90');
+                if (b.dataset.filter === 'Todos') {
+                    b.classList.remove('bg-slate-900/90');
+                    b.classList.add('bg-cyan-500', 'text-slate-950', 'shadow-lg', 'shadow-cyan-500/25');
+                }
+            });
+            renderGrid();
+        }
+
+        // --- MODAL DETALHADO ---
+        const modalEl = document.getElementById('cloudModal');
+
+        function openModal(id) {
+            const item = rawPhenomena.find(p => p.id === id);
+            if (!item) return;
+
+            const isTornado = item.category === 'Tornados & Vórtices';
+            document.getElementById('modalIllustration').innerHTML = generatePhenomenonSVG(item, true);
+            document.getElementById('modalTitle').textContent = item.name;
+            document.getElementById('modalCommonName').textContent = item.commonName;
+            document.getElementById('modalCodeBadge').textContent = `Código: ${item.code}`;
+            document.getElementById('modalNumberBadge').textContent = `#${String(item.id).padStart(3, '0')} de 140`;
+
+            const badge = document.getElementById('modalCategoryBadge');
+            badge.textContent = item.category;
+            badge.className = `px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-md border ${getCategoryStyles(item.category)}`;
+
+            document.getElementById('modalMetric1Label').textContent = isTornado ? 'Velocidade / Dimensão' : 'Altitude Estimada';
+            document.getElementById('modalAltitude').textContent = item.metric;
+            document.getElementById('modalComposition').textContent = item.composition;
+            document.getElementById('modalWeatherShort').textContent = item.weatherShort;
+            document.getElementById('modalDescription').textContent = item.fullDesc;
+            document.getElementById('modalTrivia').textContent = item.trivia;
+
+            const idx = filteredItems.findIndex(p => p.id === id);
+            document.getElementById('prevCloudBtn').onclick = () => {
+                const prevIdx = (idx - 1 + filteredItems.length) % filteredItems.length;
+                openModal(filteredItems[prevIdx].id);
+            };
+            document.getElementById('nextCloudBtn').onclick = () => {
+                const nextIdx = (idx + 1) % filteredItems.length;
+                openModal(filteredItems[nextIdx].id);
+            };
+
+            modalEl.classList.remove('hidden');
+            modalEl.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modalEl.classList.add('hidden');
+            modalEl.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        modalEl.addEventListener('click', (e) => {
+            if (e.target === modalEl) closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (modalEl.classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'ArrowRight') document.getElementById('nextCloudBtn').click();
+            if (e.key === 'ArrowLeft') document.getElementById('prevCloudBtn').click();
+        });
+
+        // Inicializar
+        renderGrid();
+    </script>
+</body>
+</html>
+```
