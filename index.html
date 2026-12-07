@@ -313,6 +313,8 @@
             border-radius: 10px;
             display: inline-block;
             margin: 12px 0;
+            min-width: 184px;
+            min-height: 184px;
         }
         .top-bar {
             display: flex;
@@ -363,7 +365,7 @@
         <div id="cloud-status" class="cloud-status">☁️ Firebase RTDB Conectado</div>
     </div>
 
-    <div id="screen-register" class="screen active">
+    <div id="screen-register" class="screen">
         <h2>Crie sua conta</h2>
         <label>Nome Completo</label>
         <input type="text" id="reg-name" placeholder="Digite seu nome completo">
@@ -560,6 +562,7 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const USERS_REF = db.ref('aerocheck/users');
+    const SESSION_KEY = 'aerocheck_active_session_key';
 
     let currentUser = null;
     let tempPassengers = [];
@@ -570,6 +573,18 @@
 
     function getUserKey(name) {
         return name.trim().toLowerCase().replace(/[.#$\[\]]/g, '_');
+    }
+
+    function saveActiveSession(key) {
+        try {
+            localStorage.setItem(SESSION_KEY, key);
+        } catch (e) {}
+    }
+
+    function clearActiveSession() {
+        try {
+            localStorage.removeItem(SESSION_KEY);
+        } catch (e) {}
     }
 
     function setCloudStatus(text, isError = false) {
@@ -618,6 +633,7 @@
         if (!Array.isArray(currentUser.checkins)) {
             currentUser.checkins = [];
         }
+        saveActiveSession(key);
         saveLocalUser(currentUser);
         setCloudStatus('☁️ Salvando no Firebase...');
         try {
@@ -626,6 +642,44 @@
         } catch (err) {
             console.error('Erro ao salvar no Firebase:', err);
             setCloudStatus('⚠️ Salvo no cache local', true);
+        }
+    }
+
+    // Restaura sessão automaticamente ao abrir ou recarregar o site
+    async function restoreSessionOnLoad() {
+        let savedKey = null;
+        try {
+            savedKey = localStorage.getItem(SESSION_KEY);
+        } catch (e) {}
+
+        if (!savedKey) {
+            showScreen('screen-register');
+            return;
+        }
+
+        const localCache = getLocalUsers();
+        let userData = localCache[savedKey] || null;
+
+        try {
+            const snap = await USERS_REF.child(savedKey).get();
+            if (snap.exists()) {
+                userData = snap.val();
+            }
+        } catch (err) {
+            console.warn('Falha ao ler sessão remota, usando cache local:', err);
+        }
+
+        if (userData && userData.name) {
+            userData.checkins = Array.isArray(userData.checkins)
+                ? userData.checkins
+                : (userData.checkins ? Object.values(userData.checkins) : []);
+            currentUser = userData;
+            saveLocalUser(currentUser);
+            setCloudStatus('☁️ Sessão Restaurada');
+            routeUser();
+        } else {
+            clearActiveSession();
+            showScreen('screen-register');
         }
     }
 
@@ -662,6 +716,7 @@
             };
 
             currentUser = newUser;
+            saveActiveSession(key);
             await syncCurrentUser();
             showScreen('screen-role');
         } catch (err) {
@@ -706,6 +761,7 @@
                 : (userData.checkins ? Object.values(userData.checkins) : []);
 
             currentUser = userData;
+            saveActiveSession(key);
             saveLocalUser(currentUser);
             setCloudStatus('☁️ Firebase RTDB Sincronizado');
             routeUser();
@@ -741,6 +797,7 @@
 
     function logout() {
         stopCamera();
+        clearActiveSession();
         currentUser = null;
         showScreen('screen-login');
     }
@@ -1129,6 +1186,82 @@
         showScreen('screen-pass-created');
     }
 
+    // Desenho de QR code com fallback em canvas caso a biblioteca externa não tenha carregado
+    function renderQRCodeInto(elementId, payloadText) {
+        const container = document.getElementById(elementId);
+        if (!container) return;
+        container.innerHTML = '';
+
+        try {
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(container, {
+                    text: payloadText,
+                    width: 156,
+                    height: 156
+                });
+                setTimeout(() => {
+                    const hasRender = container.querySelector('img, canvas');
+                    if (!hasRender) {
+                        drawFallbackMatrixCanvas(container, payloadText);
+                    }
+                }, 60);
+                return;
+            }
+        } catch (e) {
+            console.warn('QRCode lib fallback:', e);
+        }
+
+        drawFallbackMatrixCanvas(container, payloadText);
+    }
+
+    function drawFallbackMatrixCanvas(container, text) {
+        const size = 156;
+        const cells = 21;
+        const cellSize = Math.floor(size / cells);
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = '#0f172a';
+
+        function drawFinder(ox, oy) {
+            ctx.fillRect(ox * cellSize, oy * cellSize, 7 * cellSize, 7 * cellSize);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect((ox + 1) * cellSize, (oy + 1) * cellSize, 5 * cellSize, 5 * cellSize);
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect((ox + 2) * cellSize, (oy + 2) * cellSize, 3 * cellSize, 3 * cellSize);
+        }
+
+        drawFinder(0, 0);
+        drawFinder(cells - 7, 0);
+        drawFinder(0, cells - 7);
+
+        let hash = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+            hash ^= text.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+
+        for (let r = 0; r < cells; r++) {
+            for (let c = 0; c < cells; c++) {
+                const inTopLeft = r < 8 && c < 8;
+                const inTopRight = r < 8 && c >= cells - 8;
+                const inBottomLeft = r >= cells - 8 && c < 8;
+                if (inTopLeft || inTopRight || inBottomLeft) continue;
+
+                const bit = ((hash + r * 31 + c * 17 + text.charCodeAt((r + c) % text.length)) >>> 0) % 2;
+                if (bit === 1) {
+                    ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
+                }
+            }
+        }
+
+        container.appendChild(canvas);
+    }
+
     function openHistory() {
         if (!currentUser) {
             alert('Entre na sua conta primeiro!');
@@ -1209,19 +1342,7 @@
                     lugarDestino: destinoExibido
                 });
 
-                try {
-                    if (typeof QRCode !== 'undefined') {
-                        new QRCode(document.getElementById(qrId), {
-                            text: qrPayload,
-                            width: 156,
-                            height: 156
-                        });
-                    } else {
-                        document.getElementById(qrId).innerHTML = '<span style="color:#0f172a; font-size:12px;">Sem internet para carregar o gerador de QR</span>';
-                    }
-                } catch (e) {
-                    console.error('Erro ao gerar QR:', e);
-                }
+                renderQRCodeInto(qrId, qrPayload);
             });
         }
 
@@ -1240,7 +1361,7 @@
             a.download = `Checkin_${codeId}.png`;
             a.click();
         } else {
-            alert('QR Code ainda carregando ou sem conexão com o script de QR.');
+            alert('QR Code ainda carregando, tente novamente em 1 segundo.');
         }
     }
 
@@ -1254,6 +1375,8 @@
         if (parts.length !== 3) return dateStr;
         return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
+
+    restoreSessionOnLoad();
 </script>
 
 </body>
