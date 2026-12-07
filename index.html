@@ -316,6 +316,10 @@
             min-width: 184px;
             min-height: 184px;
         }
+        .qr-box img, .qr-box canvas {
+            display: block;
+            margin: 0 auto;
+        }
         .top-bar {
             display: flex;
             justify-content: space-between;
@@ -645,7 +649,6 @@
         }
     }
 
-    // Restaura sessão automaticamente ao abrir ou recarregar o site
     async function restoreSessionOnLoad() {
         let savedKey = null;
         try {
@@ -1186,80 +1189,48 @@
         showScreen('screen-pass-created');
     }
 
-    // Desenho de QR code com fallback em canvas caso a biblioteca externa não tenha carregado
-    function renderQRCodeInto(elementId, payloadText) {
+    // Gera QR Code REAL usando qrcodejs com fallback automático para API real QR Server
+    function renderRealQRCode(elementId, payloadText) {
         const container = document.getElementById(elementId);
         if (!container) return;
         container.innerHTML = '';
+
+        const useExternalRealQR = () => {
+            container.innerHTML = '';
+            const img = document.createElement('img');
+            img.width = 156;
+            img.height = 156;
+            img.alt = 'QR Code do Check-in';
+            img.crossOrigin = 'anonymous';
+            img.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&ecc=M&data=${encodeURIComponent(payloadText)}`;
+            img.onerror = () => {
+                container.innerHTML = '<span style="color:#0f172a; font-size:12px; display:block; width:156px;">Sem acesso ao gerador de QR Code no momento</span>';
+            };
+            container.appendChild(img);
+        };
 
         try {
             if (typeof QRCode !== 'undefined') {
                 new QRCode(container, {
                     text: payloadText,
                     width: 156,
-                    height: 156
+                    height: 156,
+                    correctLevel: QRCode.CorrectLevel.M
                 });
                 setTimeout(() => {
-                    const hasRender = container.querySelector('img, canvas');
-                    if (!hasRender) {
-                        drawFallbackMatrixCanvas(container, payloadText);
+                    const img = container.querySelector('img');
+                    const canvas = container.querySelector('canvas');
+                    const hasValidContent = (img && img.src && img.src.length > 20) || (canvas && canvas.width > 0);
+                    if (!hasValidContent) {
+                        useExternalRealQR();
                     }
-                }, 60);
-                return;
+                }, 120);
+            } else {
+                useExternalRealQR();
             }
         } catch (e) {
-            console.warn('QRCode lib fallback:', e);
+            useExternalRealQR();
         }
-
-        drawFallbackMatrixCanvas(container, payloadText);
-    }
-
-    function drawFallbackMatrixCanvas(container, text) {
-        const size = 156;
-        const cells = 21;
-        const cellSize = Math.floor(size / cells);
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, size, size);
-        ctx.fillStyle = '#0f172a';
-
-        function drawFinder(ox, oy) {
-            ctx.fillRect(ox * cellSize, oy * cellSize, 7 * cellSize, 7 * cellSize);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect((ox + 1) * cellSize, (oy + 1) * cellSize, 5 * cellSize, 5 * cellSize);
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect((ox + 2) * cellSize, (oy + 2) * cellSize, 3 * cellSize, 3 * cellSize);
-        }
-
-        drawFinder(0, 0);
-        drawFinder(cells - 7, 0);
-        drawFinder(0, cells - 7);
-
-        let hash = 2166136261;
-        for (let i = 0; i < text.length; i++) {
-            hash ^= text.charCodeAt(i);
-            hash = Math.imul(hash, 16777619);
-        }
-
-        for (let r = 0; r < cells; r++) {
-            for (let c = 0; c < cells; c++) {
-                const inTopLeft = r < 8 && c < 8;
-                const inTopRight = r < 8 && c >= cells - 8;
-                const inBottomLeft = r >= cells - 8 && c < 8;
-                if (inTopLeft || inTopRight || inBottomLeft) continue;
-
-                const bit = ((hash + r * 31 + c * 17 + text.charCodeAt((r + c) % text.length)) >>> 0) % 2;
-                if (bit === 1) {
-                    ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
-                }
-            }
-        }
-
-        container.appendChild(canvas);
     }
 
     function openHistory() {
@@ -1342,7 +1313,7 @@
                     lugarDestino: destinoExibido
                 });
 
-                renderQRCodeInto(qrId, qrPayload);
+                renderRealQRCode(qrId, qrPayload);
             });
         }
 
@@ -1353,13 +1324,32 @@
         const container = document.getElementById(qrElementId);
         const img = container ? container.querySelector('img') : null;
         const canvas = container ? container.querySelector('canvas') : null;
-        const dataUrl = (img && img.src) ? img.src : (canvas ? canvas.toDataURL('image/png') : null);
 
-        if (dataUrl) {
+        if (canvas && canvas.width > 0) {
             const a = document.createElement('a');
-            a.href = dataUrl;
+            a.href = canvas.toDataURL('image/png');
             a.download = `Checkin_${codeId}.png`;
             a.click();
+            return;
+        }
+
+        if (img && img.src) {
+            fetch(img.src)
+                .then(res => res.blob())
+                .then(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `Checkin_${codeId}.png`;
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                })
+                .catch(() => {
+                    const a = document.createElement('a');
+                    a.href = img.src;
+                    a.download = `Checkin_${codeId}.png`;
+                    a.click();
+                });
         } else {
             alert('QR Code ainda carregando, tente novamente em 1 segundo.');
         }
