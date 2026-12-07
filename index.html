@@ -7,7 +7,7 @@
     <!-- Bibliotecas para Gerar e Ler QR Code -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-    <!-- Firebase Compat SDK (funciona direto em arquivo HTML único) -->
+    <!-- Firebase Compat SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <style>
@@ -31,13 +31,13 @@
             max-width: 480px;
             background: #1e293b;
             border-radius: 16px;
-            padding: 24px;
+            padding: 22px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
             border: 1px solid #334155;
         }
         .header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
         .header h1 {
             font-size: 26px;
@@ -62,13 +62,13 @@
         }
         .screen {
             display: none;
-            animation: fadeIn 0.3s ease;
+            animation: fadeIn 0.25s ease;
         }
         .screen.active {
             display: block;
         }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
         label {
@@ -145,11 +145,13 @@
             padding: 14px;
             border: none;
             border-radius: 10px;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: bold;
             cursor: pointer;
-            margin-top: 18px;
+            margin-top: 14px;
             transition: 0.2s;
+            display: inline-block;
+            text-align: center;
         }
         .btn:disabled {
             opacity: 0.6;
@@ -173,16 +175,31 @@
             background: #334155;
             color: #e2e8f0;
         }
+        .btn-secondary:hover:not(:disabled) {
+            background: #475569;
+        }
         .btn-danger {
             background: #ef4444;
             color: white;
-            padding: 8px 12px;
+            padding: 9px 12px;
             font-size: 13px;
             margin-top: 0;
             width: auto;
             border: none;
             border-radius: 8px;
             cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-history-top {
+            background: #0ea5e9;
+            color: #082f49;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
         }
         .link-btn {
             background: none;
@@ -269,6 +286,29 @@
             padding: 16px;
             margin-top: 14px;
         }
+        .extreme-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .extreme-item {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+        .extreme-item small {
+            display: block;
+            color: #94a3b8;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+        .extreme-item strong {
+            color: #f8fafc;
+            font-size: 13px;
+        }
         .qr-box {
             background: white;
             padding: 14px;
@@ -281,9 +321,10 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 16px;
-            padding-bottom: 10px;
+            padding-bottom: 12px;
             border-bottom: 1px solid #334155;
             gap: 8px;
+            flex-wrap: wrap;
         }
         .badge {
             background: #0284c7;
@@ -304,6 +345,14 @@
             padding: 16px;
             border-radius: 12px;
             margin-top: 16px;
+        }
+        .success-banner {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid #10b981;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 14px;
+            text-align: center;
         }
     </style>
 </head>
@@ -363,7 +412,7 @@
     <div id="screen-pilot-setup" class="screen">
         <div class="top-bar">
             <span class="badge">Cadastro de Piloto</span>
-            <button class="btn-danger" onclick="logout()">Sair</button>
+            <button type="button" class="btn-danger" onclick="logout()">Sair</button>
         </div>
 
         <div class="balance-box">
@@ -395,11 +444,11 @@
         <button class="btn btn-success" onclick="savePilotInfo()">Confirmar Dados de Piloto</button>
     </div>
 
-    <!-- 5. TELA: PAINEL DO PILOTO (SALDO + SCANNER QR CODE) -->
+    <!-- 5. TELA: PAINEL DO PILOTO (SALDO + SCANNER QR CODE + SALVAR IMAGEM) -->
     <div id="screen-pilot-dash" class="screen">
         <div class="top-bar">
             <span id="pilot-welcome" style="font-weight: bold;">Cmte.</span>
-            <button class="btn-danger" onclick="logout()">Sair</button>
+            <button type="button" class="btn-danger" onclick="logout()">Sair</button>
         </div>
 
         <div class="balance-box">
@@ -416,13 +465,13 @@
 
         <h3>Escanear QR Code de Check-in</h3>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <button class="btn btn-primary" onclick="startCameraScan()">📷 Abrir Câmera</button>
-            <button class="btn btn-secondary" onclick="triggerFileScan()">🖼️ Selecionar Arquivo</button>
+            <button type="button" class="btn btn-primary" onclick="startCameraScan()">📷 Abrir Câmera</button>
+            <button type="button" class="btn btn-secondary" onclick="triggerFileScan()">🖼️ Selecionar Arquivo</button>
         </div>
         
         <input type="file" id="qr-file-input" accept="image/*" style="display: none;" onchange="scanFromFile(event)">
         <div id="reader"></div>
-        <button id="btn-stop-cam" class="btn btn-danger" style="display: none; width: 100%; margin-top: 10px;" onclick="stopCamera()">Fechar Câmera</button>
+        <button type="button" id="btn-stop-cam" class="btn btn-danger" style="display: none; width: 100%; margin-top: 10px;" onclick="stopCamera()">Fechar Câmera</button>
 
         <div id="scan-output"></div>
     </div>
@@ -432,8 +481,8 @@
         <div class="top-bar">
             <span id="pass-welcome" style="font-weight: bold;">Olá!</span>
             <div style="display: flex; gap: 6px; align-items: center;">
-                <button class="btn-secondary" style="padding: 8px 10px; border-radius: 8px; border:none; cursor:pointer; font-size: 13px;" onclick="openHistory()">📜 Meu Histórico</button>
-                <button class="btn-danger" onclick="logout()">Sair</button>
+                <button type="button" id="btn-top-history" class="btn-history-top" onclick="openHistory()">📜 Meu Histórico</button>
+                <button type="button" class="btn-danger" onclick="logout()">Sair</button>
             </div>
         </div>
 
@@ -442,12 +491,12 @@
 
         <div class="add-bar">
             <span>Passageiros: <strong id="pass-count">1</strong> / 10</span>
-            <button class="btn-plus" onclick="addPassengerField()" title="Adicionar pessoa">+</button>
+            <button type="button" class="btn-plus" onclick="addPassengerField()" title="Adicionar pessoa">+</button>
         </div>
 
         <div id="passengers-list"></div>
 
-        <button class="btn btn-success" onclick="goToFlightDetails()">Concluído</button>
+        <button type="button" class="btn btn-success" onclick="goToFlightDetails()">Concluído</button>
     </div>
 
     <!-- 7. TELA: PASSAGEIRO - PASSO 2 (INFORMAÇÕES DO AVIÃO + LUGAR REAL) -->
@@ -479,15 +528,28 @@
             <option value="2 Malas Despachadas">2 Malas Despachadas</option>
         </select>
 
-        <button class="btn btn-success" id="btn-finish-checkin" onclick="finishCheckin()">Concluir e Salvar Check-in</button>
-        <button class="btn btn-secondary" onclick="showScreen('screen-pass-step1')">Voltar</button>
+        <button type="button" class="btn btn-success" id="btn-finish-checkin" onclick="finishCheckin()">Concluir e Salvar Check-in</button>
+        <button type="button" class="btn btn-secondary" onclick="showScreen('screen-pass-step1')">Voltar</button>
     </div>
 
-    <!-- 8. TELA: MEU HISTÓRICO (CHECK-INS + QR CODE) -->
+    <!-- 7B. TELA: CHECK-IN CONCLUÍDO (AVISO PARA APERTAR EM MEU HISTÓRICO) -->
+    <div id="screen-pass-created" class="screen">
+        <div class="success-banner">
+            <span style="font-size: 42px;">✅</span>
+            <h2 style="color: #34d399; margin-top: 8px;">Check-in Criado com Sucesso!</h2>
+            <p style="font-size: 14px; color: #e2e8f0; margin-top: 10px; line-height: 1.5;">
+                Seu check-in já foi salvo na sua conta! Agora aperte em <strong>Meu Histórico</strong> para ver seu <strong>QR Code</strong> e todas as informações extremas do voo.
+            </p>
+            <button type="button" id="btn-created-history" class="btn btn-primary" style="margin-top: 18px;" onclick="openHistory()">📜 Meu Histórico</button>
+            <button type="button" class="btn btn-secondary" onclick="backToPassenger()">+ Criar Outro Check-in</button>
+        </div>
+    </div>
+
+    <!-- 8. TELA: MEU HISTÓRICO (CHECK-INS + QR CODE + INFORMAÇÕES EXTREMAS) -->
     <div id="screen-history" class="screen">
         <div class="top-bar">
             <h2>📜 Meu Histórico</h2>
-            <button class="btn-secondary" style="padding: 8px 12px; border-radius: 8px; border:none; cursor:pointer;" onclick="backToPassenger()">+ Novo Check-in</button>
+            <button type="button" class="btn-secondary" style="padding: 8px 12px; border-radius: 8px; border:none; cursor:pointer; font-weight: 600;" onclick="backToPassenger()">+ Novo Check-in</button>
         </div>
 
         <div id="history-list"></div>
@@ -495,7 +557,6 @@
 </div>
 
 <script>
-    // Configuração do Firebase
     const firebaseConfig = {
         apiKey: "AIzaSyAMs9hzqsNetBC_A17VIZhkSV9LDFJxP4A",
         authDomain: "ventilador-8d185.firebaseapp.com",
@@ -516,6 +577,7 @@
     let selectedPlace = null;
     let placeSearchTimer = null;
     let html5QrCode = null;
+    let lastScannedData = null;
 
     function getUserKey(name) {
         return name.trim().toLowerCase().replace(/[.#$\[\]]/g, '_');
@@ -537,18 +599,27 @@
 
     function showScreen(screenId) {
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(screenId).classList.add('active');
+        const target = document.getElementById(screenId);
+        if (target) {
+            target.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     }
 
-    // Cache local de apoio + sincronização com Firebase
     function getLocalUsers() {
-        return JSON.parse(localStorage.getItem('aerocheck_users_cache') || '{}');
+        try {
+            return JSON.parse(localStorage.getItem('aerocheck_users_cache') || '{}');
+        } catch (e) {
+            return {};
+        }
     }
 
     function saveLocalUser(user) {
-        const cache = getLocalUsers();
-        cache[getUserKey(user.name)] = user;
-        localStorage.setItem('aerocheck_users_cache', JSON.stringify(cache));
+        try {
+            const cache = getLocalUsers();
+            cache[getUserKey(user.name)] = user;
+            localStorage.setItem('aerocheck_users_cache', JSON.stringify(cache));
+        } catch (e) {}
     }
 
     async function syncCurrentUser() {
@@ -565,7 +636,7 @@
             setCloudStatus('☁️ Firebase RTDB Sincronizado');
         } catch (err) {
             console.error('Erro ao salvar no Firebase:', err);
-            setCloudStatus('⚠️ Salvo local (verifique regras/rede)', true);
+            setCloudStatus('⚠️ Salvo no cache local', true);
         }
     }
 
@@ -607,7 +678,7 @@
             showScreen('screen-role');
         } catch (err) {
             console.error(err);
-            alert('Erro ao conectar ao Firebase. Confira as regras do Realtime Database.');
+            alert('Erro ao conectar ao Firebase.');
         } finally {
             btn.disabled = false;
             btn.innerText = 'Criar Conta';
@@ -720,7 +791,7 @@
         showScreen('screen-pilot-dash');
     }
 
-    // 5. Leitura de QR Code
+    // 5. Leitura de QR Code (Câmera e Arquivo) + Botão de Salvar Imagem das Informações
     function startCameraScan() {
         stopCamera();
         document.getElementById('btn-stop-cam').style.display = 'block';
@@ -751,6 +822,7 @@
 
     function triggerFileScan() {
         stopCamera();
+        document.getElementById('qr-file-input').value = '';
         document.getElementById('qr-file-input').click();
     }
 
@@ -774,16 +846,26 @@
         try {
             const data = JSON.parse(text);
             if (data.nomes && data.dataViagem) {
+                lastScannedData = data;
                 const namesHtml = data.nomes.map((n, i) => `<li>${i + 1}. ${n}</li>`).join('');
                 const lugarDestino = data.lugarDestino || data.destino || 'Não informado';
+
                 output.innerHTML = `
                     <div class="scan-result">
-                        <h3 style="color: #6ee7b7; margin-bottom: 8px;">✅ Check-in Validado!</h3>
+                        <h3 style="color: #6ee7b7; margin-bottom: 8px;">✅ Check-in Validado pelo Piloto!</h3>
+                        <p><strong>🎫 Reserva / Voo:</strong> ${data.pnr || data.id || 'N/A'} • ${data.numeroVoo || 'AC-770'}</p>
                         <p><strong>📅 Data da Viagem:</strong> ${formatDateBR(data.dataViagem)}</p>
                         <p><strong>🛫 Origem:</strong> ${data.origem || 'N/A'}</p>
                         <p><strong>📍 Lugar onde vai:</strong> ${lugarDestino}</p>
+                        <p><strong>🚪 Portão / Assento:</strong> ${data.portao || 'G04'} • ${data.assento || '12A'}</p>
+                        <p><strong>🪪 Documento:</strong> ${data.documento || 'Não informado'}</p>
+                        <p><strong>🧳 Bagagem:</strong> ${data.bagagem || 'Padrão'}</p>
                         <p style="margin-top: 8px;"><strong>👥 Passageiros (${data.nomes.length}):</strong></p>
                         <ul style="margin-left: 18px; margin-top: 4px;">${namesHtml}</ul>
+
+                        <button type="button" class="btn btn-success" style="margin-top: 14px;" onclick="saveScannedInfoAsImage()">
+                            💾 Salvar Imagem dessas Informações
+                        </button>
                     </div>
                 `;
             } else {
@@ -796,6 +878,72 @@
                 </div>
             `;
         }
+    }
+
+    function saveScannedInfoAsImage() {
+        if (!lastScannedData) {
+            alert('Escaneie um QR Code primeiro!');
+            return;
+        }
+
+        const d = lastScannedData;
+        const names = Array.isArray(d.nomes) ? d.nomes : [];
+        const canvas = document.createElement('canvas');
+        canvas.width = 760;
+        canvas.height = 520 + (names.length * 28);
+        const ctx = canvas.getContext('2d');
+
+        // Fundo
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Borda
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
+
+        // Cabeçalho
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 28px Arial';
+        ctx.fillText('✈️ AEROCHECK - RELATÓRIO DE EMBARQUE', 40, 66);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '16px Arial';
+        ctx.fillText(`Código: ${d.id || 'CHK'} | Reserva PNR: ${d.pnr || 'AERO77'} | Voo: ${d.numeroVoo || 'AC-770'}`, 40, 96);
+
+        let y = 140;
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 18px Arial';
+        ctx.fillText(`Data da Viagem: ${formatDateBR(d.dataViagem)}`, 40, y); y += 32;
+        ctx.fillText(`Origem: ${d.origem || 'N/A'}`, 40, y); y += 32;
+
+        ctx.font = '17px Arial';
+        const destText = `Lugar onde vai: ${d.lugarDestino || 'N/A'}`;
+        ctx.fillText(destText.slice(0, 68), 40, y);
+        if (destText.length > 68) {
+            y += 26;
+            ctx.fillText(destText.slice(68, 136), 40, y);
+        }
+        y += 34;
+
+        ctx.fillText(`Portão: ${d.portao || 'G04'}  |  Assento: ${d.assento || '12A'}  |  Bagagem: ${d.bagagem || 'Padrão'}`, 40, y); y += 32;
+        ctx.fillText(`Documento: ${d.documento || 'N/A'}`, 40, y); y += 38;
+
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 18px Arial';
+        ctx.fillText(`Passageiros (${names.length}):`, 40, y); y += 30;
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '17px Arial';
+        names.forEach((nome, idx) => {
+            ctx.fillText(`${idx + 1}. ${nome}`, 56, y);
+            y += 28;
+        });
+
+        const link = document.createElement('a');
+        link.download = `Info_Checkin_${d.id || 'Voo'}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
     }
 
     // 6. Passageiro: Lista Dinâmica de até 10 pessoas
@@ -820,7 +968,7 @@
         row.className = 'passenger-row';
         row.innerHTML = `
             <input type="text" class="pass-name-input" placeholder="Nome completo da pessoa ${currentCount + 1}" value="${defaultName}">
-            ${currentCount > 0 ? '<button class="btn-danger" onclick="removePassengerField(this)">X</button>' : ''}
+            ${currentCount > 0 ? '<button type="button" class="btn-danger" onclick="removePassengerField(this)">X</button>' : ''}
         `;
         list.appendChild(row);
         updatePassengerCount();
@@ -936,7 +1084,7 @@
         `;
     }
 
-    // 7. Salvar Check-in na Conta (Firebase + Cache) e Gerar QR Code
+    // 7. Salvar Check-in na Conta e exibir aviso pedindo para apertar em Meu Histórico
     async function finishCheckin() {
         const origin = document.getElementById('flight-origin').value.trim();
         const placeText = document.getElementById('flight-place-input').value.trim();
@@ -955,12 +1103,23 @@
             return;
         }
 
+        const randomGate = 'G0' + Math.floor(1 + Math.random() * 8);
+        const randomSeat = Math.floor(1 + Math.random() * 32) + ['A', 'B', 'C', 'D', 'F'][Math.floor(Math.random() * 5)];
+        const randomFlight = 'AC-' + Math.floor(100 + Math.random() * 899);
+        const randomPnr = Math.random().toString(36).substring(2, 8).toUpperCase();
+
         const newCheckin = {
             id: 'CHK-' + Math.floor(100000 + Math.random() * 900000),
+            pnr: randomPnr,
+            numeroVoo: randomFlight,
+            portao: randomGate,
+            assento: randomSeat,
+            prioridade: 'GRUPO 1 - EMBARQUE PRIORITÁRIO',
             nomes: tempPassengers,
             origem: origin,
             lugarDestino: selectedPlace.enderecoCompleto,
             lugarCurto: selectedPlace.nome,
+            coords: `${Number(selectedPlace.lat).toFixed(4)}, ${Number(selectedPlace.lon).toFixed(4)}`,
             dataViagem: date,
             documento: doc,
             bagagem: baggage,
@@ -972,7 +1131,7 @@
         }
 
         btn.disabled = true;
-        btn.innerText = 'Salvando no Firebase...';
+        btn.innerText = 'Salvando check-in...';
 
         currentUser.checkins.unshift(newCheckin);
         await syncCurrentUser();
@@ -980,16 +1139,24 @@
         btn.disabled = false;
         btn.innerText = 'Concluir e Salvar Check-in';
 
-        alert('Check-in concluído e salvo na sua conta no Firebase!');
-        openHistory();
+        showScreen('screen-pass-created');
     }
 
-    // 8. Meu Histórico com QR Code
+    // 8. Meu Histórico com QR Code e Informações Extremas
     function openHistory() {
+        if (!currentUser) {
+            alert('Entre na sua conta primeiro!');
+            showScreen('screen-login');
+            return;
+        }
+
+        const list = Array.isArray(currentUser.checkins)
+            ? currentUser.checkins
+            : (currentUser.checkins ? Object.values(currentUser.checkins) : []);
+        currentUser.checkins = list;
+
         const container = document.getElementById('history-list');
         container.innerHTML = '';
-
-        const list = Array.isArray(currentUser.checkins) ? currentUser.checkins : [];
 
         if (list.length === 0) {
             container.innerHTML = '<p style="text-align:center; color:#94a3b8; margin-top:20px;">Você ainda não tem nenhum check-in salvo.</p>';
@@ -997,41 +1164,74 @@
             list.forEach((chk, index) => {
                 const card = document.createElement('div');
                 card.className = 'history-card';
-                const qrId = `qrcode-${index}`;
+                const qrId = `qrcode-${Date.now()}-${index}`;
                 const destinoExibido = chk.lugarDestino || chk.destino || 'Não informado';
-                const nomesArray = Array.isArray(chk.nomes) ? chk.nomes : [];
+                const nomesArray = Array.isArray(chk.nomes)
+                    ? chk.nomes
+                    : (chk.nomes ? Object.values(chk.nomes) : []);
 
                 card.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span class="badge">${chk.id}</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap: 6px; flex-wrap: wrap;">
+                        <span class="badge">${chk.id || 'CHK-000'}</span>
                         <span style="font-size:13px; color:#38bdf8; font-weight:bold;">📅 ${formatDateBR(chk.dataViagem)}</span>
                     </div>
-                    <p style="margin-top:10px; font-size:14px;"><strong>🛫 Origem:</strong> ${chk.origem}</p>
+
+                    <div class="extreme-grid">
+                        <div class="extreme-item">
+                            <small>Reserva (PNR)</small>
+                            <strong>${chk.pnr || 'AERO77'}</strong>
+                        </div>
+                        <div class="extreme-item">
+                            <small>Número do Voo</small>
+                            <strong>${chk.numeroVoo || 'AC-770'}</strong>
+                        </div>
+                        <div class="extreme-item">
+                            <small>Portão & Assento</small>
+                            <strong>${chk.portao || 'G04'} • ${chk.assento || '12A'}</strong>
+                        </div>
+                        <div class="extreme-item">
+                            <small>Documento</small>
+                            <strong>${chk.documento || 'N/A'}</strong>
+                        </div>
+                    </div>
+
+                    <p style="margin-top:12px; font-size:14px;"><strong>🛫 Origem:</strong> ${chk.origem || 'N/A'}</p>
                     <p style="margin-top:6px; font-size:14px;"><strong>📍 Lugar onde vai:</strong> ${destinoExibido}</p>
-                    <p style="font-size:13px; color:#cbd5e1; margin-top:6px;"><strong>Bagagem:</strong> ${chk.bagagem}</p>
-                    <p style="font-size:13px; color:#cbd5e1; margin-top:6px;"><strong>Passageiros (${nomesArray.length}):</strong><br>${nomesArray.join(', ')}</p>
+                    <p style="margin-top:4px; font-size:12px; color:#94a3b8;"><strong>🌐 Coordenadas:</strong> ${chk.coords || 'GPS Confirmado'}</p>
+                    <p style="font-size:13px; color:#cbd5e1; margin-top:6px;"><strong>🧳 Bagagem:</strong> ${chk.bagagem || 'Padrão'}</p>
+                    <p style="font-size:13px; color:#cbd5e1; margin-top:6px;"><strong>👥 Passageiros (${nomesArray.length}):</strong><br>${nomesArray.join(', ')}</p>
                     
                     <div style="text-align:center; margin-top:12px;">
                         <div id="${qrId}" class="qr-box"></div>
                         <br>
-                        <button class="btn btn-secondary" style="padding:8px 14px; font-size:13px; width:auto; margin-top:4px;" onclick="downloadQR('${qrId}', '${chk.id}')">⬇️ Baixar Imagem do QR Code</button>
+                        <button type="button" class="btn btn-secondary" style="padding:8px 14px; font-size:13px; width:auto; margin-top:4px;" onclick="downloadQR('${qrId}', '${chk.id || index}')">⬇️ Baixar Imagem do QR Code</button>
                     </div>
                 `;
                 container.appendChild(card);
 
                 const qrPayload = JSON.stringify({
-                    id: chk.id,
+                    id: chk.id || `CHK-${index + 1}`,
+                    pnr: chk.pnr || 'AERO77',
+                    numeroVoo: chk.numeroVoo || 'AC-770',
+                    portao: chk.portao || 'G04',
+                    assento: chk.assento || '12A',
+                    documento: chk.documento || '',
+                    bagagem: chk.bagagem || '',
                     nomes: nomesArray,
                     dataViagem: chk.dataViagem,
-                    origem: chk.origem,
+                    origem: chk.origem || '',
                     lugarDestino: destinoExibido
                 });
 
-                new QRCode(document.getElementById(qrId), {
-                    text: qrPayload,
-                    width: 150,
-                    height: 150
-                });
+                try {
+                    new QRCode(document.getElementById(qrId), {
+                        text: qrPayload,
+                        width: 156,
+                        height: 156
+                    });
+                } catch (e) {
+                    console.error('Erro ao gerar QR:', e);
+                }
             });
         }
 
@@ -1039,12 +1239,18 @@
     }
 
     function downloadQR(qrElementId, codeId) {
-        const img = document.querySelector(`#${qrElementId} img`);
-        if (img && img.src) {
+        const container = document.getElementById(qrElementId);
+        const img = container ? container.querySelector('img') : null;
+        const canvas = container ? container.querySelector('canvas') : null;
+        const dataUrl = (img && img.src) ? img.src : (canvas ? canvas.toDataURL('image/png') : null);
+
+        if (dataUrl) {
             const a = document.createElement('a');
-            a.href = img.src;
+            a.href = dataUrl;
             a.download = `Checkin_${codeId}.png`;
             a.click();
+        } else {
+            alert('QR Code ainda carregando, tente novamente em 1 segundo.');
         }
     }
 
