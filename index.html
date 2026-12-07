@@ -4,10 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AeroCheck - Sistema de Voo e Check-in</title>
-    <!-- Bibliotecas para Gerar e Ler QR Code -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-    <!-- Firebase Compat SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <style>
@@ -365,7 +363,6 @@
         <div id="cloud-status" class="cloud-status">☁️ Firebase RTDB Conectado</div>
     </div>
 
-    <!-- 1. TELA: CRIAR CONTA -->
     <div id="screen-register" class="screen active">
         <h2>Crie sua conta</h2>
         <label>Nome Completo</label>
@@ -378,7 +375,6 @@
         <button class="link-btn" onclick="showScreen('screen-login')">Eu já tenho conta</button>
     </div>
 
-    <!-- 2. TELA: LOGIN -->
     <div id="screen-login" class="screen">
         <h2>Entrar na conta</h2>
         <label>Nome Completo</label>
@@ -391,7 +387,6 @@
         <button class="link-btn" onclick="showScreen('screen-register')">Não tenho conta (Criar)</button>
     </div>
 
-    <!-- 3. TELA: ESCOLHER PILOTO OU PASSAGEIRO -->
     <div id="screen-role" class="screen">
         <h2 style="text-align: center;">Você é piloto ou passageiro?</h2>
         <p style="text-align: center; color: #94a3b8; font-size: 14px; margin-top: 6px;">Escolha como deseja acessar o sistema de avião</p>
@@ -408,7 +403,6 @@
         </div>
     </div>
 
-    <!-- 4. TELA: DADOS INICIAIS DO PILOTO -->
     <div id="screen-pilot-setup" class="screen">
         <div class="top-bar">
             <span class="badge">Cadastro de Piloto</span>
@@ -444,7 +438,6 @@
         <button class="btn btn-success" onclick="savePilotInfo()">Confirmar Dados de Piloto</button>
     </div>
 
-    <!-- 5. TELA: PAINEL DO PILOTO (SALDO + SCANNER QR CODE + SALVAR IMAGEM) -->
     <div id="screen-pilot-dash" class="screen">
         <div class="top-bar">
             <span id="pilot-welcome" style="font-weight: bold;">Cmte.</span>
@@ -476,7 +469,6 @@
         <div id="scan-output"></div>
     </div>
 
-    <!-- 6. TELA: PASSAGEIRO - PASSO 1 (LISTA DE PESSOAS) -->
     <div id="screen-pass-step1" class="screen">
         <div class="top-bar">
             <span id="pass-welcome" style="font-weight: bold;">Olá!</span>
@@ -499,7 +491,6 @@
         <button type="button" class="btn btn-success" onclick="goToFlightDetails()">Concluído</button>
     </div>
 
-    <!-- 7. TELA: PASSAGEIRO - PASSO 2 (INFORMAÇÕES DO AVIÃO + LUGAR REAL) -->
     <div id="screen-pass-step2" class="screen">
         <h2>Informações do Voo</h2>
         <p style="font-size: 13px; color: #94a3b8;">Preencha os dados obrigatórios exigidos pela companhia aérea:</p>
@@ -532,7 +523,6 @@
         <button type="button" class="btn btn-secondary" onclick="showScreen('screen-pass-step1')">Voltar</button>
     </div>
 
-    <!-- 7B. TELA: CHECK-IN CONCLUÍDO (AVISO PARA APERTAR EM MEU HISTÓRICO) -->
     <div id="screen-pass-created" class="screen">
         <div class="success-banner">
             <span style="font-size: 42px;">✅</span>
@@ -545,7 +535,6 @@
         </div>
     </div>
 
-    <!-- 8. TELA: MEU HISTÓRICO (CHECK-INS + QR CODE + INFORMAÇÕES EXTREMAS) -->
     <div id="screen-history" class="screen">
         <div class="top-bar">
             <h2>📜 Meu Histórico</h2>
@@ -640,7 +629,6 @@
         }
     }
 
-    // 1. Criar Conta
     async function registerUser() {
         const name = document.getElementById('reg-name').value.trim();
         const pass = document.getElementById('reg-pass').value.trim();
@@ -685,7 +673,6 @@
         }
     }
 
-    // 2. Login
     async function loginUser() {
         const name = document.getElementById('log-name').value.trim();
         const pass = document.getElementById('log-pass').value.trim();
@@ -763,7 +750,6 @@
         return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
-    // 4. Salvar Dados do Piloto
     async function savePilotInfo() {
         const canac = document.getElementById('pilot-canac').value.trim();
         const license = document.getElementById('pilot-license').value;
@@ -791,9 +777,12 @@
         showScreen('screen-pilot-dash');
     }
 
-    // 5. Leitura de QR Code (Câmera e Arquivo) + Botão de Salvar Imagem das Informações
     function startCameraScan() {
         stopCamera();
+        if (typeof Html5Qrcode === 'undefined') {
+            alert('Leitor de QR Code não carregou (verifique a conexão com a internet).');
+            return;
+        }
         document.getElementById('btn-stop-cam').style.display = 'block';
         html5QrCode = new Html5Qrcode("reader");
         html5QrCode.start(
@@ -829,6 +818,10 @@
     function scanFromFile(event) {
         const file = event.target.files[0];
         if (!file) return;
+        if (typeof Html5Qrcode === 'undefined') {
+            alert('Leitor de QR Code não carregou (verifique a conexão com a internet).');
+            return;
+        }
 
         const fileScanner = new Html5Qrcode("reader");
         fileScanner.scanFile(file, true)
@@ -893,16 +886,13 @@
         canvas.height = 520 + (names.length * 28);
         const ctx = canvas.getContext('2d');
 
-        // Fundo
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Borda
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 4;
         ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
 
-        // Cabeçalho
         ctx.fillStyle = '#38bdf8';
         ctx.font = 'bold 28px Arial';
         ctx.fillText('✈️ AEROCHECK - RELATÓRIO DE EMBARQUE', 40, 66);
@@ -946,7 +936,6 @@
         link.click();
     }
 
-    // 6. Passageiro: Lista Dinâmica de até 10 pessoas
     function loadPassengerStep1() {
         document.getElementById('pass-welcome').innerText = `🧳 ${currentUser.name.split(' ')[0]}`;
         const list = document.getElementById('passengers-list');
@@ -1005,7 +994,6 @@
         showScreen('screen-pass-step2');
     }
 
-    // Detecção de lugar real (Mapa / Geocoding)
     function handlePlaceTyping() {
         const query = document.getElementById('flight-place-input').value.trim();
         const statusEl = document.getElementById('place-status');
@@ -1084,7 +1072,6 @@
         `;
     }
 
-    // 7. Salvar Check-in na Conta e exibir aviso pedindo para apertar em Meu Histórico
     async function finishCheckin() {
         const origin = document.getElementById('flight-origin').value.trim();
         const placeText = document.getElementById('flight-place-input').value.trim();
@@ -1142,7 +1129,6 @@
         showScreen('screen-pass-created');
     }
 
-    // 8. Meu Histórico com QR Code e Informações Extremas
     function openHistory() {
         if (!currentUser) {
             alert('Entre na sua conta primeiro!');
@@ -1224,11 +1210,15 @@
                 });
 
                 try {
-                    new QRCode(document.getElementById(qrId), {
-                        text: qrPayload,
-                        width: 156,
-                        height: 156
-                    });
+                    if (typeof QRCode !== 'undefined') {
+                        new QRCode(document.getElementById(qrId), {
+                            text: qrPayload,
+                            width: 156,
+                            height: 156
+                        });
+                    } else {
+                        document.getElementById(qrId).innerHTML = '<span style="color:#0f172a; font-size:12px;">Sem internet para carregar o gerador de QR</span>';
+                    }
                 } catch (e) {
                     console.error('Erro ao gerar QR:', e);
                 }
@@ -1250,7 +1240,7 @@
             a.download = `Checkin_${codeId}.png`;
             a.click();
         } else {
-            alert('QR Code ainda carregando, tente novamente em 1 segundo.');
+            alert('QR Code ainda carregando ou sem conexão com o script de QR.');
         }
     }
 
