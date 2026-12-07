@@ -33,6 +33,11 @@
             padding: 22px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
             border: 1px solid #334155;
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+        .container.trip-green {
+            background: #064e3b;
+            border-color: #10b981;
         }
         .header {
             text-align: center;
@@ -196,6 +201,21 @@
             cursor: pointer;
             font-weight: 600;
         }
+        .btn-delete-card {
+            background: #991b1b;
+            color: #fecaca;
+            border: 1px solid #ef4444;
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-delete-card:hover {
+            background: #b91c1c;
+        }
         .btn-history-top {
             background: #0ea5e9;
             color: #082f49;
@@ -206,6 +226,11 @@
             border-radius: 8px;
             cursor: pointer;
             white-space: nowrap;
+        }
+        .btn-history-top.alert-red {
+            background: #dc2626;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
         }
         .link-btn {
             background: none;
@@ -291,6 +316,35 @@
             border-radius: 12px;
             padding: 16px;
             margin-top: 14px;
+            transition: 0.2s;
+        }
+        .history-card.arrived-red {
+            background: rgba(127, 29, 29, 0.72);
+            border: 2px solid #ef4444;
+        }
+        .history-card.onboard-green {
+            background: rgba(6, 78, 59, 0.85);
+            border: 2px solid #10b981;
+        }
+        .arrival-alert-box {
+            background: #ef4444;
+            color: #ffffff;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+        }
+        .onboard-status-box {
+            background: #10b981;
+            color: #052e16;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
         }
         .extreme-grid {
             display: grid;
@@ -386,7 +440,7 @@
 </head>
 <body>
 
-<div class="container">
+<div class="container" id="main-container">
     <div class="header">
         <h1>✈️ AeroCheck</h1>
         <p>Sistema de Embarque e Controle Aéreo</p>
@@ -507,7 +561,7 @@
         <div id="scan-output"></div>
     </div>
 
-    <!-- 5B. HISTÓRICO DO PILOTO (QR CODES ESCANEADOS + AÇÃO DE CHEGADA) -->
+    <!-- 5B. HISTÓRICO DO PILOTO -->
     <div id="screen-pilot-history" class="screen">
         <div class="top-bar">
             <h2>📜 Histórico do Piloto</h2>
@@ -615,6 +669,7 @@
     const db = firebase.database();
     const auth = firebase.auth();
     const USERS_REF = db.ref('aerocheck/users');
+    const TRIPS_REF = db.ref('aerocheck/trips');
     const SESSION_KEY = 'aerocheck_active_session_key';
 
     let currentUser = null;
@@ -623,6 +678,7 @@
     let placeSearchTimer = null;
     let html5QrCode = null;
     let lastScannedData = null;
+    let sharedTripsMap = {};
 
     function getUserKey(name) {
         return name.trim().toLowerCase().replace(/[.#$\[\]]/g, '_');
@@ -679,6 +735,90 @@
         } catch (e) {}
     }
 
+    function getLocalTrips() {
+        try {
+            return JSON.parse(localStorage.getItem('aerocheck_trips_cache') || '{}');
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveLocalTrips(tripsObj) {
+        try {
+            localStorage.setItem('aerocheck_trips_cache', JSON.stringify(tripsObj));
+        } catch (e) {}
+    }
+
+    async function syncTripState(tripId, patchObj) {
+        if (!tripId) return;
+        const current = sharedTripsMap[tripId] || { id: tripId };
+        const updated = {
+            ...current,
+            ...patchObj,
+            updatedAt: new Date().toISOString()
+        };
+        sharedTripsMap[tripId] = updated;
+        const localTrips = getLocalTrips();
+        localTrips[tripId] = updated;
+        saveLocalTrips(localTrips);
+
+        try {
+            await TRIPS_REF.child(tripId).set(updated);
+        } catch (err) {
+            console.warn('Erro ao sincronizar viagem no Firebase:', err);
+        }
+    }
+
+    function listenToTrips() {
+        const localTrips = getLocalTrips();
+        sharedTripsMap = { ...localTrips };
+
+        TRIPS_REF.on('value', (snap) => {
+            const val = snap.val() || {};
+            sharedTripsMap = { ...getLocalTrips(), ...val };
+            saveLocalTrips(sharedTripsMap);
+            refreshLiveTripUI();
+        });
+    }
+
+    function getMergedTrip(chk) {
+        const tripId = chk.id;
+        const remote = (tripId && sharedTripsMap[tripId]) ? sharedTripsMap[tripId] : {};
+        return {
+            ...chk,
+            ...remote,
+            status: remote.status || chk.status || 'aguardando',
+            email: remote.email || chk.email || ''
+        };
+    }
+
+    function refreshLiveTripUI() {
+        updateHeaderHistoryButtonColor();
+        const container = document.getElementById('main-container');
+        if (container) {
+            const hasOnboard = Object.values(sharedTripsMap).some(t => t && t.status === 'passageiro_no_veiculo');
+            container.classList.toggle('trip-green', hasOnboard);
+        }
+
+        if (document.getElementById('screen-history').classList.contains('active') && currentUser) {
+            openHistory(true);
+        }
+        if (document.getElementById('screen-pilot-history').classList.contains('active') && currentUser) {
+            openPilotHistory(true);
+        }
+    }
+
+    function updateHeaderHistoryButtonColor() {
+        const btn = document.getElementById('btn-top-history');
+        if (!btn || !currentUser) return;
+        const list = Array.isArray(currentUser.checkins) ? currentUser.checkins : [];
+        const hasArrivedAlert = list.some(chk => {
+            const m = getMergedTrip(chk);
+            return m.status === 'veiculo_chegou';
+        });
+        btn.classList.toggle('alert-red', hasArrivedAlert);
+    }
+
     async function syncCurrentUser() {
         if (!currentUser) return;
         const key = getUserKey(currentUser.name);
@@ -712,6 +852,8 @@
     }
 
     async function restoreSessionOnLoad() {
+        listenToTrips();
+
         let savedKey = null;
         try {
             savedKey = localStorage.getItem(SESSION_KEY);
@@ -835,6 +977,7 @@
     }
 
     function routeUser() {
+        updateHeaderHistoryButtonColor();
         if (!currentUser.role) {
             showScreen('screen-role');
         } else if (currentUser.role === 'piloto') {
@@ -859,6 +1002,7 @@
         stopCamera();
         clearActiveSession();
         currentUser = null;
+        document.getElementById('main-container').classList.remove('trip-green');
         showScreen('screen-login');
     }
 
@@ -957,23 +1101,25 @@
             currentUser.scannedHistory = [];
         }
 
+        const tripId = data.id || ('CHK-' + Math.floor(100000 + Math.random() * 900000));
         const entry = {
             ...data,
+            id: tripId,
             scanId: 'SCN-' + Math.floor(100000 + Math.random() * 900000),
             email: data.email || '',
-            emailVerified: Boolean(data.email),
-            arrivalNotified: false,
+            status: 'aguardando',
             scannedAt: new Date().toISOString()
         };
 
-        const alreadyExists = currentUser.scannedHistory.some(
-            item => item.id && data.id && item.id === data.id && item.dataViagem === data.dataViagem
-        );
+        await syncTripState(tripId, entry);
 
-        if (!alreadyExists) {
+        const idx = currentUser.scannedHistory.findIndex(item => item.id === tripId);
+        if (idx === -1) {
             currentUser.scannedHistory.unshift(entry);
-            await syncCurrentUser();
+        } else {
+            currentUser.scannedHistory[idx] = { ...currentUser.scannedHistory[idx], ...entry };
         }
+        await syncCurrentUser();
         return entry;
     }
 
@@ -1018,8 +1164,8 @@
         }
     }
 
-    function openPilotHistory() {
-        stopCamera();
+    function openPilotHistory(isLiveRefresh = false) {
+        if (!isLiveRefresh) stopCamera();
         if (!currentUser) return;
         const list = Array.isArray(currentUser.scannedHistory) ? currentUser.scannedHistory : [];
         const container = document.getElementById('pilot-history-list');
@@ -1028,28 +1174,68 @@
         if (list.length === 0) {
             container.innerHTML = '<p style="text-align:center; color:#94a3b8; margin-top:20px;">Nenhum QR Code escaneado ainda.</p>';
         } else {
-            list.forEach((item, idx) => {
+            list.forEach((rawItem, idx) => {
+                const item = getMergedTrip(rawItem);
                 const card = document.createElement('div');
                 card.className = 'history-card';
-                const qrId = `pilot-qr-${Date.now()}-${idx}`;
+                if (item.status === 'passageiro_no_veiculo' || item.status === 'chegou_no_local') {
+                    card.classList.add('onboard-green');
+                }
+
+                const qrId = `pilot-qr-${item.id || idx}-${idx}`;
                 const names = Array.isArray(item.nomes) ? item.nomes : [];
                 const emailText = item.email ? item.email : 'Nenhum e-mail cadastrado';
+                const destino = item.lugarDestino || item.destino || 'Destino da viagem';
+
+                let statusBannerHtml = '';
+                let pilotActionButtonsHtml = '';
+
+                if (item.status === 'veiculo_chegou') {
+                    statusBannerHtml = `<div class="arrival-alert-box">🚨 Aviso enviado: O avião/carro chegou! Aguardando passageiro confirmar embarque.</div>`;
+                } else if (item.status === 'passageiro_no_veiculo') {
+                    statusBannerHtml = `<div class="onboard-status-box">✅ Já eu já cheguei — Passageiro no avião/carro em rota para: ${destino}</div>`;
+                    pilotActionButtonsHtml = `
+                        <button type="button" class="btn btn-primary" onclick="openGoogleMapsForTrip(${idx})">
+                            🗺️ Abrir Google Maps
+                        </button>
+                        <button type="button" class="btn btn-success" onclick="pilotConfirmFinalArrival(${idx})">
+                            🏁 Já cheguei
+                        </button>
+                    `;
+                } else if (item.status === 'chegou_no_local') {
+                    statusBannerHtml = `<div class="onboard-status-box">🏁 O cliente já chegou em ${destino}</div>`;
+                    pilotActionButtonsHtml = `
+                        <button type="button" class="btn btn-primary" onclick="openGoogleMapsForTrip(${idx})">
+                            🗺️ Ver no Google Maps
+                        </button>
+                    `;
+                } else {
+                    pilotActionButtonsHtml = `
+                        <button type="button" class="btn btn-warning" onclick="handleGoToVehicleAction(${idx})">
+                            ✈️ Já chegou (Avisar que o avião/carro chegou)
+                        </button>
+                    `;
+                }
 
                 card.innerHTML = `
                     <div style="display:flex; justify-content:space-between; align-items:center; gap: 6px; flex-wrap: wrap;">
                         <span class="badge">${item.id || item.scanId}</span>
                         <span style="font-size:13px; color:#38bdf8; font-weight:bold;">📅 ${formatDateBR(item.dataViagem)}</span>
                     </div>
-                    <p style="margin-top:10px; font-size:14px;"><strong>📍 Lugar onde vai:</strong> ${item.lugarDestino || item.destino || 'N/A'}</p>
+                    <p style="margin-top:10px; font-size:14px;"><strong>📍 Lugar onde vai:</strong> ${destino}</p>
                     <p style="margin-top:6px; font-size:13px; color:#cbd5e1;"><strong>👥 Passageiros:</strong> ${names.join(', ')}</p>
                     <p style="margin-top:6px; font-size:13px; color:#34d399;"><strong>✉️ E-mail:</strong> ${emailText}</p>
+
+                    ${statusBannerHtml}
 
                     <div style="text-align:center; margin-top:10px;">
                         <div id="${qrId}" class="qr-box"></div>
                     </div>
 
-                    <button type="button" class="btn btn-warning" onclick="handleGoToVehicleAction(${idx})">
-                        ✈️ Vá até o avião/carro que ele está te esperando para essa viagem
+                    ${pilotActionButtonsHtml}
+
+                    <button type="button" class="btn-delete-card" onclick="deletePilotHistoryItem(${idx})">
+                        🗑️ Excluir Check-in do Histórico
                     </button>
 
                     <div id="pilot-action-area-${idx}"></div>
@@ -1063,7 +1249,7 @@
                     nomes: names,
                     dataViagem: item.dataViagem,
                     origem: item.origem,
-                    lugarDestino: item.lugarDestino || item.destino,
+                    lugarDestino: destino,
                     email: item.email || ''
                 });
                 renderRealQRCode(qrId, qrPayload);
@@ -1074,8 +1260,7 @@
     }
 
     async function handleGoToVehicleAction(idx) {
-        const list = currentUser.scannedHistory || [];
-        const item = list[idx];
+        const item = getMergedTrip(currentUser.scannedHistory[idx]);
         if (!item) return;
 
         const actionBox = document.getElementById(`pilot-action-area-${idx}`);
@@ -1084,7 +1269,7 @@
             actionBox.innerHTML = `
                 <div class="email-modal-box">
                     <p style="font-size:13px; color:#38bdf8; font-weight:bold;">✉️ Este check-in ainda não tem e-mail</p>
-                    <p style="font-size:12px; color:#cbd5e1; margin-top:4px;">Digite o e-mail para enviar o link de e-mail do Firebase e vincular ao check-in:</p>
+                    <p style="font-size:12px; color:#cbd5e1; margin-top:4px;">Digite o e-mail para enviar o link de e-mail do Firebase e cadastrar no check-in:</p>
                     <input type="email" id="input-scan-email-${idx}" placeholder="Digite o e-mail do passageiro" style="margin-top:8px;">
                     <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="sendFirebaseEmailLinkForScan(${idx})">
                         🔗 Enviar Link de E-mail do Firebase e Salvar
@@ -1094,13 +1279,12 @@
             return;
         }
 
-        await sendArrivalNotificationEmail(item, actionBox);
+        await sendArrivalNotificationEmail(idx, item.email);
     }
 
     async function sendFirebaseEmailLinkForScan(idx) {
         const emailInput = document.getElementById(`input-scan-email-${idx}`);
         const email = emailInput ? emailInput.value.trim() : '';
-        const actionBox = document.getElementById(`pilot-action-area-${idx}`);
 
         if (!email || !email.includes('@')) {
             alert('Digite um e-mail válido!');
@@ -1111,52 +1295,124 @@
         item.email = email;
         currentUser.email = email;
         await syncCurrentUser();
+        await syncTripState(item.id, { email });
 
         const actionCodeSettings = {
             url: window.location.href,
             handleCodeInApp: true
         };
 
-        let firebaseLinkStatus = '';
         try {
             await auth.sendSignInLinkToEmail(email, actionCodeSettings);
-            firebaseLinkStatus = 'Link de acesso/verificação enviado pelo Firebase Auth para ' + email + '.';
         } catch (err) {
             console.warn('Firebase Auth link:', err);
-            firebaseLinkStatus = 'E-mail ' + email + ' salvo no check-in (ative "Email link" no Firebase Auth para envio real automático do link).';
         }
 
-        actionBox.innerHTML = `
-            <div class="status-msg">
-                <strong>✅ E-mail cadastrado no check-in:</strong> ${email}<br>
-                <span>${firebaseLinkStatus}</span>
-                <button type="button" class="btn btn-success" style="margin-top:10px;" onclick="triggerArrivalNow(${idx})">
-                    📢 Avisar Agora: O Avião/Carro Já Chegou
-                </button>
-            </div>
-        `;
+        await sendArrivalNotificationEmail(idx, email);
     }
 
-    async function triggerArrivalNow(idx) {
+    async function sendArrivalNotificationEmail(idx, email) {
         const item = currentUser.scannedHistory[idx];
-        const actionBox = document.getElementById(`pilot-action-area-${idx}`);
-        await sendArrivalNotificationEmail(item, actionBox);
-    }
-
-    async function sendArrivalNotificationEmail(item, actionBox) {
-        item.arrivalNotified = true;
-        item.arrivalNotifiedAt = new Date().toISOString();
+        item.email = email;
+        item.status = 'veiculo_chegou';
         await syncCurrentUser();
+        await syncTripState(item.id, {
+            email,
+            status: 'veiculo_chegou',
+            arrivedAt: new Date().toISOString()
+        });
 
         const destino = item.lugarDestino || item.destino || 'destino da viagem';
-        const mensagem = `O avião/carro já chegou para a viagem com destino a ${destino} (${formatDateBR(item.dataViagem)}). Vá até o avião/carro que ele está te esperando para essa viagem!`;
+        const mensagem = `O avião/carro já chegou para a viagem com destino a ${destino}. Vá até o avião/carro que ele está te esperando para essa viagem!`;
 
-        actionBox.innerHTML = `
-            <div class="status-msg" style="background: rgba(16, 185, 129, 0.16); border-color: #10b981; color: #ecfdf5;">
-                <strong>📩 Aviso enviado para:</strong> ${item.email}<br>
-                <p style="margin-top:6px;">${mensagem}</p>
-            </div>
-        `;
+        const actionBox = document.getElementById(`pilot-action-area-${idx}`);
+        if (actionBox) {
+            actionBox.innerHTML = `
+                <div class="status-msg" style="background: rgba(239, 68, 68, 0.16); border-color: #ef4444; color: #fecaca;">
+                    <strong>📩 Aviso enviado para:</strong> ${email}<br>
+                    <p style="margin-top:6px;">${mensagem}</p>
+                </div>
+            `;
+        }
+        openPilotHistory(true);
+    }
+
+    async function passengerConfirmOnboard(tripId) {
+        if (!currentUser) return;
+        const chkIdx = currentUser.checkins.findIndex(c => c.id === tripId);
+        if (chkIdx !== -1) {
+            currentUser.checkins[chkIdx].status = 'passageiro_no_veiculo';
+            await syncCurrentUser();
+        }
+        const merged = getMergedTrip({ id: tripId });
+        await syncTripState(tripId, {
+            status: 'passageiro_no_veiculo',
+            onboardAt: new Date().toISOString()
+        });
+        document.getElementById('main-container').classList.add('trip-green');
+        openHistory(true);
+    }
+
+    function openGoogleMapsForTrip(idx) {
+        const item = getMergedTrip(currentUser.scannedHistory[idx]);
+        if (!item) return;
+        const destino = encodeURIComponent(item.lugarDestino || item.destino || '');
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${destino}`;
+        window.open(mapsUrl, '_blank');
+    }
+
+    async function pilotConfirmFinalArrival(idx) {
+        const item = currentUser.scannedHistory[idx];
+        if (!item) return;
+        const destino = item.lugarDestino || item.destino || 'local da viagem';
+
+        item.status = 'chegou_no_local';
+        item.finalArrivalPlace = destino;
+        await syncCurrentUser();
+        await syncTripState(item.id, {
+            status: 'chegou_no_local',
+            finalArrivalPlace: destino,
+            finalArrivedAt: new Date().toISOString()
+        });
+
+        openGoogleMapsForTrip(idx);
+        openPilotHistory(true);
+    }
+
+    async function deletePassengerCheckin(idx) {
+        if (!currentUser || !Array.isArray(currentUser.checkins)) return;
+        const removed = currentUser.checkins[idx];
+        currentUser.checkins.splice(idx, 1);
+        await syncCurrentUser();
+        if (removed && removed.id) {
+            delete sharedTripsMap[removed.id];
+            const localTrips = getLocalTrips();
+            delete localTrips[removed.id];
+            saveLocalTrips(localTrips);
+            try {
+                await TRIPS_REF.child(removed.id).remove();
+            } catch (e) {}
+        }
+        refreshLiveTripUI();
+        openHistory(true);
+    }
+
+    async function deletePilotHistoryItem(idx) {
+        if (!currentUser || !Array.isArray(currentUser.scannedHistory)) return;
+        const removed = currentUser.scannedHistory[idx];
+        currentUser.scannedHistory.splice(idx, 1);
+        await syncCurrentUser();
+        if (removed && removed.id) {
+            delete sharedTripsMap[removed.id];
+            const localTrips = getLocalTrips();
+            delete localTrips[removed.id];
+            saveLocalTrips(localTrips);
+            try {
+                await TRIPS_REF.child(removed.id).remove();
+            } catch (e) {}
+        }
+        refreshLiveTripUI();
+        openPilotHistory(true);
     }
 
     function saveScannedInfoAsImage() {
@@ -1226,6 +1482,7 @@
         const list = document.getElementById('passengers-list');
         list.innerHTML = '';
         addPassengerField(currentUser.name);
+        updateHeaderHistoryButtonColor();
         showScreen('screen-pass-step1');
     }
 
@@ -1392,6 +1649,7 @@
             portao: randomGate,
             assento: randomSeat,
             email: email,
+            status: 'aguardando',
             nomes: tempPassengers,
             origem: origin,
             lugarDestino: selectedPlace.enderecoCompleto,
@@ -1413,6 +1671,7 @@
         currentUser.email = email;
         currentUser.checkins.unshift(newCheckin);
         await syncCurrentUser();
+        await syncTripState(newCheckin.id, newCheckin);
 
         btn.disabled = false;
         btn.innerText = 'Concluir e Salvar Check-in';
@@ -1463,12 +1722,14 @@
         }
     }
 
-    function openHistory() {
+    function openHistory(isLiveRefresh = false) {
         if (!currentUser) {
             alert('Entre na sua conta primeiro!');
             showScreen('screen-login');
             return;
         }
+
+        updateHeaderHistoryButtonColor();
 
         const list = Array.isArray(currentUser.checkins)
             ? currentUser.checkins
@@ -1481,20 +1742,44 @@
         if (list.length === 0) {
             container.innerHTML = '<p style="text-align:center; color:#94a3b8; margin-top:20px;">Você ainda não tem nenhum check-in salvo.</p>';
         } else {
-            list.forEach((chk, index) => {
+            list.forEach((rawChk, index) => {
+                const chk = getMergedTrip(rawChk);
                 const card = document.createElement('div');
                 card.className = 'history-card';
-                const qrId = `qrcode-${Date.now()}-${index}`;
+
+                if (chk.status === 'veiculo_chegou') {
+                    card.classList.add('arrived-red');
+                } else if (chk.status === 'passageiro_no_veiculo' || chk.status === 'chegou_no_local') {
+                    card.classList.add('onboard-green');
+                }
+
+                const qrId = `qrcode-${chk.id || index}-${index}`;
                 const destinoExibido = chk.lugarDestino || chk.destino || 'Não informado';
                 const nomesArray = Array.isArray(chk.nomes)
                     ? chk.nomes
                     : (chk.nomes ? Object.values(chk.nomes) : []);
+
+                let statusSectionHtml = '';
+                if (chk.status === 'veiculo_chegou') {
+                    statusSectionHtml = `
+                        <div class="arrival-alert-box">🚨 O avião/carro chegou!</div>
+                        <button type="button" class="btn btn-success" onclick="passengerConfirmOnboard('${chk.id}')">
+                            ✅ Já estou no carro/avião
+                        </button>
+                    `;
+                } else if (chk.status === 'passageiro_no_veiculo') {
+                    statusSectionHtml = `<div class="onboard-status-box">✅ Você confirmou: Já estou no carro/avião!</div>`;
+                } else if (chk.status === 'chegou_no_local') {
+                    statusSectionHtml = `<div class="onboard-status-box">🏁 Viagem concluída em: ${destinoExibido}</div>`;
+                }
 
                 card.innerHTML = `
                     <div style="display:flex; justify-content:space-between; align-items:center; gap: 6px; flex-wrap: wrap;">
                         <span class="badge">${chk.id || 'CHK-000'}</span>
                         <span style="font-size:13px; color:#38bdf8; font-weight:bold;">📅 ${formatDateBR(chk.dataViagem)}</span>
                     </div>
+
+                    ${statusSectionHtml}
 
                     <div class="extreme-grid">
                         <div class="extreme-item">
@@ -1518,7 +1803,7 @@
                     <p style="margin-top:12px; font-size:14px;"><strong>✉️ E-mail:</strong> ${chk.email || currentUser.email || 'Não informado'}</p>
                     <p style="margin-top:6px; font-size:14px;"><strong>🛫 Origem:</strong> ${chk.origem || 'N/A'}</p>
                     <p style="margin-top:6px; font-size:14px;"><strong>📍 Lugar onde vai:</strong> ${destinoExibido}</p>
-                    <p style="margin-top:4px; font-size:12px; color:#94a3b8;"><strong>🌐 Coordenadas:</strong> ${chk.coords || 'GPS Confirmado'}</p>
+                    <p style="margin-top:4px; font-size:12px; color:#cbd5e1;"><strong>🌐 Coordenadas:</strong> ${chk.coords || 'GPS Confirmado'}</p>
                     <p style="font-size:13px; color:#cbd5e1; margin-top:6px;"><strong>🧳 Bagagem:</strong> ${chk.bagagem || 'Padrão'}</p>
                     <p style="font-size:13px; color:#cbd5e1; margin-top:6px;"><strong>👥 Passageiros (${nomesArray.length}):</strong><br>${nomesArray.join(', ')}</p>
                     
@@ -1527,6 +1812,10 @@
                         <br>
                         <button type="button" class="btn btn-secondary" style="padding:8px 14px; font-size:13px; width:auto; margin-top:4px;" onclick="downloadQR('${qrId}', '${chk.id || index}')">⬇️ Baixar Imagem do QR Code</button>
                     </div>
+
+                    <button type="button" class="btn-delete-card" onclick="deletePassengerCheckin(${idx})">
+                        🗑️ Excluir Check-in do Histórico
+                    </button>
                 `;
                 container.appendChild(card);
 
@@ -1549,7 +1838,9 @@
             });
         }
 
-        showScreen('screen-history');
+        if (!isLiveRefresh) {
+            showScreen('screen-history');
+        }
     }
 
     function downloadQR(qrElementId, codeId) {
