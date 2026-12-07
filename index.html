@@ -1,442 +1,1064 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Conta + Plus 10 Minutos — Firebase</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #0b1120;
-      color: #f8fafc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .card {
-      width: 100%;
-      max-width: 440px;
-      background: #111827;
-      border: 1px solid #1f2937;
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0,0,0,.45);
-    }
-    h1, h2 { margin: 0 0 10px; font-size: 1.35rem; }
-    p { margin: 0 0 16px; color: #94a3b8; font-size: .95rem; line-height: 1.45; }
-    input {
-      width: 100%;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      border-radius: 10px;
-      border: 1px solid #374151;
-      background: #0f172a;
-      color: #fff;
-      font-size: 1rem;
-    }
-    button {
-      width: 100%;
-      padding: 12px 14px;
-      border: 0;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: .98rem;
-      cursor: pointer;
-      margin-bottom: 10px;
-      transition: transform .12s ease, opacity .2s ease;
-    }
-    button:active { transform: scale(.98); }
-    button:disabled { opacity: .45; cursor: not-allowed; }
-    .btn-primary { background: #38bdf8; color: #082f49; }
-    .btn-plus { background: #f59e0b; color: #1c1917; }
-    .btn-secondary { background: #1f2937; color: #e2e8f0; border: 1px solid #374151; }
-    .hidden { display: none !important; }
-    .badge {
-      display: inline-block;
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: .8rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-    .badge-plus { background: rgba(245, 158, 11, .18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, .4); }
-    .badge-free { background: rgba(148, 163, 184, .15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, .3); }
-    .status-msg { font-size: .88rem; color: #38bdf8; min-height: 20px; margin-top: 6px; }
-    .error-msg { font-size: .88rem; color: #f87171; min-height: 20px; margin-top: 6px; }
-
-    /* Overlay de Anúncio */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, .88);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 50;
-    }
-    .ad-box {
-      width: 100%;
-      max-width: 400px;
-      background: #111827;
-      border: 1px solid #334155;
-      border-radius: 18px;
-      padding: 24px;
-      text-align: center;
-    }
-    .timer-circle {
-      width: 74px;
-      height: 74px;
-      border-radius: 50%;
-      margin: 14px auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      font-weight: 800;
-      background: #0f172a;
-      border: 3px solid #f59e0b;
-      color: #fbbf24;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroCheck - Sistema de Voo e Check-in</title>
+    <!-- Bibliotecas para Gerar e Ler QR Code -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- Firebase Compat SDK (funciona direto em arquivo HTML único) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px 15px;
+        }
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            border: 1px solid #334155;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 26px;
+            color: #38bdf8;
+            letter-spacing: 1px;
+        }
+        .header p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+        .cloud-status {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .screen.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+            margin-top: 14px;
+            font-weight: 600;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: #38bdf8;
+        }
+        .place-box {
+            position: relative;
+        }
+        .place-status {
+            margin-top: 6px;
+            font-size: 12px;
+            min-height: 18px;
+        }
+        .place-status.found {
+            color: #34d399;
+        }
+        .place-status.searching {
+            color: #38bdf8;
+        }
+        .place-status.error {
+            color: #f87171;
+        }
+        .suggestions-list {
+            background: #0f172a;
+            border: 1px solid #38bdf8;
+            border-radius: 10px;
+            margin-top: 6px;
+            max-height: 180px;
+            overflow-y: auto;
+            display: none;
+        }
+        .suggestion-item {
+            padding: 10px 12px;
+            font-size: 13px;
+            border-bottom: 1px solid #1e293b;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+        .suggestion-item:hover {
+            background: #1e3a8a;
+        }
+        .selected-place-card {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid #10b981;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-top: 8px;
+            font-size: 13px;
+            display: none;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 18px;
+            transition: 0.2s;
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .btn-primary {
+            background: #0284c7;
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: #0369a1;
+        }
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        .btn-success:hover:not(:disabled) {
+            background: #059669;
+        }
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            padding: 8px 12px;
+            font-size: 13px;
+            margin-top: 0;
+            width: auto;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .link-btn {
+            background: none;
+            border: none;
+            color: #38bdf8;
+            width: 100%;
+            margin-top: 16px;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .role-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 16px;
+        }
+        .role-card {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 14px;
+            padding: 24px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .role-card:hover {
+            border-color: #38bdf8;
+            transform: translateY(-3px);
+        }
+        .role-card span {
+            font-size: 38px;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .balance-box {
+            background: linear-gradient(135deg, #059669, #047857);
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .balance-box small {
+            display: block;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        .balance-box strong {
+            font-size: 24px;
+        }
+        .passenger-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            align-items: center;
+        }
+        .add-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-top: 12px;
+            border: 1px dashed #38bdf8;
+        }
+        .btn-plus {
+            background: #38bdf8;
+            color: #0f172a;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .history-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 14px;
+        }
+        .qr-box {
+            background: white;
+            padding: 14px;
+            border-radius: 10px;
+            display: inline-block;
+            margin: 12px 0;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #334155;
+            gap: 8px;
+        }
+        .badge {
+            background: #0284c7;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        #reader {
+            width: 100%;
+            margin-top: 14px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .scan-result {
+            background: #064e3b;
+            border: 1px solid #10b981;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 16px;
+        }
+    </style>
 </head>
 <body>
 
-  <!-- TELA 1: INÍCIO -->
-  <div id="screenStart" class="card">
-    <h1>Bem-vindo</h1>
-    <p>Crie sua conta para testar o site e liberar o plano Plus por 10 minutos.</p>
-    <button id="btnStartAccount" class="btn-primary">Começar a conta</button>
-    <button id="btnGoLogin" class="btn-secondary">Eu já tenho uma conta</button>
-  </div>
-
-  <!-- TELA 2: CRIAR CONTA -->
-  <div id="screenRegister" class="card hidden">
-    <h2>Criar conta</h2>
-    <p>Digite seu nome e escolha uma senha.</p>
-    <input type="text" id="regName" placeholder="Seu nome" autocomplete="username" />
-    <input type="password" id="regPassword" placeholder="Sua senha" autocomplete="new-password" />
-    <button id="btnCreateAccount" class="btn-primary">Criar</button>
-    <button id="btnBackFromRegister" class="btn-secondary">Eu já tenho uma conta</button>
-    <div id="regError" class="error-msg"></div>
-  </div>
-
-  <!-- TELA 3: ENTRAR NA CONTA -->
-  <div id="screenLogin" class="card hidden">
-    <h2>Entrar na conta</h2>
-    <p>Acesse com seu nome e senha.</p>
-    <input type="text" id="loginName" placeholder="Seu nome" autocomplete="username" />
-    <input type="password" id="loginPassword" placeholder="Sua senha" autocomplete="current-password" />
-    <button id="btnDoLogin" class="btn-primary">Entrar</button>
-    <button id="btnBackToRegister" class="btn-secondary">Criar uma conta</button>
-    <div id="loginError" class="error-msg"></div>
-  </div>
-
-  <!-- TELA 4: OFERTA DO PLUS DE 10 MINUTOS -->
-  <div id="screenOfferPlus" class="card hidden">
-    <h2>Começa o seu plano Plus por 10 minutos</h2>
-    <p>Assista a um anúncio de 15 segundos para ativar 10 minutos sem anúncios (o tempo continua contando mesmo se você sair do site).</p>
-    <button id="btnWatchAdForPlus" class="btn-plus">Assistir anúncio de 15 segundos</button>
-    <button id="btnSkipPlusToApp" class="btn-secondary">Continuar sem Plus</button>
-  </div>
-
-  <!-- TELA 5: ÁREA PRINCIPAL DO SITE -->
-  <div id="screenApp" class="card hidden">
-    <div id="plusBadge" class="badge badge-free">Plano gratuito • Anúncios a cada 5 min</div>
-    <h2 id="welcomeUser">Olá!</h2>
-    <p id="plusCountdownText">Sem Plus ativo no momento.</p>
-
-    <p>Aqui fica o conteúdo principal do site que você está lendo. Se o Plus estiver inativo, um anúncio aparece a cada 5 minutos.</p>
-
-    <button id="btnRenewPlus" class="btn-plus">Ativar / Renovar Plus (Anúncio 15s)</button>
-    <button id="btnLogout" class="btn-secondary">Sair da conta</button>
-    <div id="appStatus" class="status-msg"></div>
-  </div>
-
-  <!-- MODAL DE ANÚNCIO (15s para Plus OU 8s no intervalo de 5 min) -->
-  <div id="adOverlay" class="overlay hidden">
-    <div class="ad-box">
-      <span id="adTag" class="badge badge-plus">ANÚNCIO</span>
-      <h2 id="adTitle">Espaço Patrocinado</h2>
-      <p id="adDesc">Aguarde o cronômetro terminar...</p>
-      <div id="adTimer" class="timer-circle">15</div>
-      <button id="btnCloseAd" class="btn-primary" disabled>Aguarde...</button>
+<div class="container">
+    <div class="header">
+        <h1>✈️ AeroCheck</h1>
+        <p>Sistema de Embarque e Controle Aéreo</p>
+        <div id="cloud-status" class="cloud-status">☁️ Firebase RTDB Conectado</div>
     </div>
-  </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    <!-- 1. TELA: CRIAR CONTA -->
+    <div id="screen-register" class="screen active">
+        <h2>Crie sua conta</h2>
+        <label>Nome Completo</label>
+        <input type="text" id="reg-name" placeholder="Digite seu nome completo">
+        
+        <label>Senha</label>
+        <input type="password" id="reg-pass" placeholder="Crie uma senha">
+        
+        <button class="btn btn-primary" id="btn-register" onclick="registerUser()">Criar Conta</button>
+        <button class="link-btn" onclick="showScreen('screen-login')">Eu já tenho conta</button>
+    </div>
 
+    <!-- 2. TELA: LOGIN -->
+    <div id="screen-login" class="screen">
+        <h2>Entrar na conta</h2>
+        <label>Nome Completo</label>
+        <input type="text" id="log-name" placeholder="Seu nome cadastrado">
+        
+        <label>Senha</label>
+        <input type="password" id="log-pass" placeholder="Sua senha">
+        
+        <button class="btn btn-primary" id="btn-login" onclick="loginUser()">Entrar</button>
+        <button class="link-btn" onclick="showScreen('screen-register')">Não tenho conta (Criar)</button>
+    </div>
+
+    <!-- 3. TELA: ESCOLHER PILOTO OU PASSAGEIRO -->
+    <div id="screen-role" class="screen">
+        <h2 style="text-align: center;">Você é piloto ou passageiro?</h2>
+        <p style="text-align: center; color: #94a3b8; font-size: 14px; margin-top: 6px;">Escolha como deseja acessar o sistema de avião</p>
+        
+        <div class="role-cards">
+            <div class="role-card" onclick="selectRole('piloto')">
+                <span>👨‍✈️</span>
+                <strong>Piloto</strong>
+            </div>
+            <div class="role-card" onclick="selectRole('passageiro')">
+                <span>🧳</span>
+                <strong>Passageiro</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. TELA: DADOS INICIAIS DO PILOTO -->
+    <div id="screen-pilot-setup" class="screen">
+        <div class="top-bar">
+            <span class="badge">Cadastro de Piloto</span>
+            <button class="btn-danger" onclick="logout()">Sair</button>
+        </div>
+
+        <div class="balance-box">
+            <div>
+                <small>Saldo atual na conta</small>
+                <strong id="setup-balance">R$ 12.500,00</strong>
+            </div>
+            <span style="font-size: 28px;">💰</span>
+        </div>
+
+        <p style="font-size: 13px; color: #94a3b8;">Preencha suas credenciais aeronáuticas já existentes:</p>
+
+        <label>Código ANAC (CANAC - 6 dígitos)</label>
+        <input type="number" id="pilot-canac" placeholder="Ex: 148920">
+
+        <label>Tipo de Licença / Brevê</label>
+        <select id="pilot-license">
+            <option value="PLA - Piloto de Linha Aérea">PLA - Piloto de Linha Aérea</option>
+            <option value="PC - Piloto Comercial">PC - Piloto Comercial</option>
+            <option value="PP - Piloto Privado">PP - Piloto Privado</option>
+        </select>
+
+        <label>Horas de Voo Totais</label>
+        <input type="number" id="pilot-hours" placeholder="Ex: 1500">
+
+        <label>Prefixo / Modelo da Aeronave</label>
+        <input type="text" id="pilot-plane" placeholder="Ex: PR-GXA (Boeing 737-800)">
+
+        <button class="btn btn-success" onclick="savePilotInfo()">Confirmar Dados de Piloto</button>
+    </div>
+
+    <!-- 5. TELA: PAINEL DO PILOTO (SALDO + SCANNER QR CODE) -->
+    <div id="screen-pilot-dash" class="screen">
+        <div class="top-bar">
+            <span id="pilot-welcome" style="font-weight: bold;">Cmte.</span>
+            <button class="btn-danger" onclick="logout()">Sair</button>
+        </div>
+
+        <div class="balance-box">
+            <div>
+                <small>Saldo na Conta</small>
+                <strong id="dash-balance">R$ 12.500,00</strong>
+            </div>
+            <span style="font-size: 28px;">💳</span>
+        </div>
+
+        <div style="background: #0f172a; padding: 12px; border-radius: 10px; font-size: 13px; color: #cbd5e1; margin-bottom: 16px;">
+            <div id="pilot-summary"></div>
+        </div>
+
+        <h3>Escanear QR Code de Check-in</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button class="btn btn-primary" onclick="startCameraScan()">📷 Abrir Câmera</button>
+            <button class="btn btn-secondary" onclick="triggerFileScan()">🖼️ Selecionar Arquivo</button>
+        </div>
+        
+        <input type="file" id="qr-file-input" accept="image/*" style="display: none;" onchange="scanFromFile(event)">
+        <div id="reader"></div>
+        <button id="btn-stop-cam" class="btn btn-danger" style="display: none; width: 100%; margin-top: 10px;" onclick="stopCamera()">Fechar Câmera</button>
+
+        <div id="scan-output"></div>
+    </div>
+
+    <!-- 6. TELA: PASSAGEIRO - PASSO 1 (LISTA DE PESSOAS) -->
+    <div id="screen-pass-step1" class="screen">
+        <div class="top-bar">
+            <span id="pass-welcome" style="font-weight: bold;">Olá!</span>
+            <div style="display: flex; gap: 6px; align-items: center;">
+                <button class="btn-secondary" style="padding: 8px 10px; border-radius: 8px; border:none; cursor:pointer; font-size: 13px;" onclick="openHistory()">📜 Meu Histórico</button>
+                <button class="btn-danger" onclick="logout()">Sair</button>
+            </div>
+        </div>
+
+        <h2>Crie seu check-in para ir no avião</h2>
+        <p style="font-size: 13px; color: #94a3b8; margin-top: 4px;">Adicione as pessoas que vão viajar (Máximo: 10 pessoas).</p>
+
+        <div class="add-bar">
+            <span>Passageiros: <strong id="pass-count">1</strong> / 10</span>
+            <button class="btn-plus" onclick="addPassengerField()" title="Adicionar pessoa">+</button>
+        </div>
+
+        <div id="passengers-list"></div>
+
+        <button class="btn btn-success" onclick="goToFlightDetails()">Concluído</button>
+    </div>
+
+    <!-- 7. TELA: PASSAGEIRO - PASSO 2 (INFORMAÇÕES DO AVIÃO + LUGAR REAL) -->
+    <div id="screen-pass-step2" class="screen">
+        <h2>Informações do Voo</h2>
+        <p style="font-size: 13px; color: #94a3b8;">Preencha os dados obrigatórios exigidos pela companhia aérea:</p>
+
+        <label>Aeroporto / Cidade de Origem</label>
+        <input type="text" id="flight-origin" placeholder="Ex: Macapá (MCP)">
+
+        <div class="place-box">
+            <label>Lugar onde vai (Local Real no Mapa)</label>
+            <input type="text" id="flight-place-input" placeholder="Digite o nome de um lugar, cidade ou ponto turístico..." oninput="handlePlaceTyping()">
+            <div id="place-status" class="place-status"></div>
+            <div id="place-suggestions" class="suggestions-list"></div>
+            <div id="selected-place-card" class="selected-place-card"></div>
+        </div>
+
+        <label>Data da Viagem</label>
+        <input type="date" id="flight-date">
+
+        <label>Documento Principal (CPF ou Passaporte)</label>
+        <input type="text" id="flight-doc" placeholder="000.000.000-00">
+
+        <label>Despacho de Bagagem</label>
+        <select id="flight-baggage">
+            <option value="Apenas Bagagem de Mão (10kg)">Apenas Bagagem de Mão (10kg)</option>
+            <option value="1 Mala Despachada (23kg)">1 Mala Despachada (23kg)</option>
+            <option value="2 Malas Despachadas">2 Malas Despachadas</option>
+        </select>
+
+        <button class="btn btn-success" id="btn-finish-checkin" onclick="finishCheckin()">Concluir e Salvar Check-in</button>
+        <button class="btn btn-secondary" onclick="showScreen('screen-pass-step1')">Voltar</button>
+    </div>
+
+    <!-- 8. TELA: MEU HISTÓRICO (CHECK-INS + QR CODE) -->
+    <div id="screen-history" class="screen">
+        <div class="top-bar">
+            <h2>📜 Meu Histórico</h2>
+            <button class="btn-secondary" style="padding: 8px 12px; border-radius: 8px; border:none; cursor:pointer;" onclick="backToPassenger()">+ Novo Check-in</button>
+        </div>
+
+        <div id="history-list"></div>
+    </div>
+</div>
+
+<script>
+    // Configuração do Firebase
     const firebaseConfig = {
-      apiKey: "AIzaSyAMs9hzqsNetBC_A17VIZhkSV9LDFJxP4A",
-      authDomain: "ventilador-8d185.firebaseapp.com",
-      databaseURL: "https://ventilador-8d185-default-rtdb.firebaseio.com",
-      projectId: "ventilador-8d185",
-      storageBucket: "ventilador-8d185.firebasestorage.app",
-      messagingSenderId: "200067716115",
-      appId: "1:200067716115:web:928f493a02aad35e1edbe6",
-      measurementId: "G-3WS7MJ00B9"
+        apiKey: "AIzaSyAMs9hzqsNetBC_A17VIZhkSV9LDFJxP4A",
+        authDomain: "ventilador-8d185.firebaseapp.com",
+        databaseURL: "https://ventilador-8d185-default-rtdb.firebaseio.com",
+        projectId: "ventilador-8d185",
+        storageBucket: "ventilador-8d185.firebasestorage.app",
+        messagingSenderId: "200067716115",
+        appId: "1:200067716115:web:928f493a02aad35e1edbe6",
+        measurementId: "G-3WS7MJ00B9"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const USERS_REF = db.ref('aerocheck/users');
 
-    const PLUS_DURATION_MS = 10 * 60 * 1000; // 10 minutos
-    const FREE_AD_INTERVAL_MS = 5 * 60 * 1000; // 5 minutos
+    let currentUser = null;
+    let tempPassengers = [];
+    let selectedPlace = null;
+    let placeSearchTimer = null;
+    let html5QrCode = null;
 
-    let currentUserKey = null;
-    let currentUserData = null;
-    let countdownInterval = null;
-    let adInterval = null;
-    let freeAdScheduler = null;
-    let isAdShowing = false;
-
-    const screens = {
-      start: document.getElementById("screenStart"),
-      register: document.getElementById("screenRegister"),
-      login: document.getElementById("screenLogin"),
-      offerPlus: document.getElementById("screenOfferPlus"),
-      app: document.getElementById("screenApp")
-    };
-
-    function showScreen(name) {
-      Object.values(screens).forEach(el => el.classList.add("hidden"));
-      screens[name].classList.remove("hidden");
+    function getUserKey(name) {
+        return name.trim().toLowerCase().replace(/[.#$\[\]]/g, '_');
     }
 
-    function sanitizeKey(name) {
-      return name.trim().toLowerCase().replace(/[.#$[\]/]/g, "_");
+    function setCloudStatus(text, isError = false) {
+        const el = document.getElementById('cloud-status');
+        el.innerText = text;
+        if (isError) {
+            el.style.background = 'rgba(239, 68, 68, 0.15)';
+            el.style.color = '#f87171';
+            el.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+        } else {
+            el.style.background = 'rgba(16, 185, 129, 0.15)';
+            el.style.color = '#34d399';
+            el.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+        }
     }
 
-    // Navegação inicial
-    document.getElementById("btnStartAccount").onclick = () => showScreen("register");
-    document.getElementById("btnGoLogin").onclick = () => showScreen("login");
-    document.getElementById("btnBackFromRegister").onclick = () => showScreen("login");
-    document.getElementById("btnBackToRegister").onclick = () => showScreen("register");
-    document.getElementById("btnSkipPlusToApp").onclick = () => enterMainApp();
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
 
-    // Criar conta no Realtime Database
-    document.getElementById("btnCreateAccount").onclick = async () => {
-      const name = document.getElementById("regName").value.trim();
-      const password = document.getElementById("regPassword").value;
-      const errEl = document.getElementById("regError");
-      errEl.textContent = "";
+    // Cache local de apoio + sincronização com Firebase
+    function getLocalUsers() {
+        return JSON.parse(localStorage.getItem('aerocheck_users_cache') || '{}');
+    }
 
-      if (!name || !password) {
-        errEl.textContent = "Preencha nome e senha.";
-        return;
-      }
+    function saveLocalUser(user) {
+        const cache = getLocalUsers();
+        cache[getUserKey(user.name)] = user;
+        localStorage.setItem('aerocheck_users_cache', JSON.stringify(cache));
+    }
 
-      const key = sanitizeKey(name);
-      const userRef = ref(db, "users/" + key);
+    async function syncCurrentUser() {
+        if (!currentUser) return;
+        const key = getUserKey(currentUser.name);
+        currentUser.key = key;
+        if (!Array.isArray(currentUser.checkins)) {
+            currentUser.checkins = [];
+        }
+        saveLocalUser(currentUser);
+        setCloudStatus('☁️ Salvando no Firebase...');
+        try {
+            await USERS_REF.child(key).set(currentUser);
+            setCloudStatus('☁️ Firebase RTDB Sincronizado');
+        } catch (err) {
+            console.error('Erro ao salvar no Firebase:', err);
+            setCloudStatus('⚠️ Salvo local (verifique regras/rede)', true);
+        }
+    }
 
-      try {
-        const snap = await get(userRef);
-        if (snap.exists()) {
-          errEl.textContent = "Esse nome de conta já existe. Tente outro ou entre na conta.";
-          return;
+    // 1. Criar Conta
+    async function registerUser() {
+        const name = document.getElementById('reg-name').value.trim();
+        const pass = document.getElementById('reg-pass').value.trim();
+        const btn = document.getElementById('btn-register');
+
+        if (!name || !pass) {
+            alert('Preencha seu nome completo e a senha!');
+            return;
         }
 
-        const newUser = {
-          name,
-          password,
-          plusUntil: 0,
-          createdAt: Date.now()
+        const key = getUserKey(name);
+        btn.disabled = true;
+        btn.innerText = 'Criando conta...';
+
+        try {
+            const snap = await USERS_REF.child(key).get();
+            if (snap.exists()) {
+                alert('Já existe uma conta com esse nome. Clique em "Eu já tenho conta".');
+                return;
+            }
+
+            const newUser = {
+                key: key,
+                name: name,
+                pass: pass,
+                role: null,
+                balance: 12500.00,
+                pilotData: null,
+                checkins: [],
+                createdAt: new Date().toISOString()
+            };
+
+            currentUser = newUser;
+            await syncCurrentUser();
+            showScreen('screen-role');
+        } catch (err) {
+            console.error(err);
+            alert('Erro ao conectar ao Firebase. Confira as regras do Realtime Database.');
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'Criar Conta';
+        }
+    }
+
+    // 2. Login
+    async function loginUser() {
+        const name = document.getElementById('log-name').value.trim();
+        const pass = document.getElementById('log-pass').value.trim();
+        const btn = document.getElementById('btn-login');
+
+        if (!name || !pass) {
+            alert('Preencha seu nome completo e a senha!');
+            return;
+        }
+
+        const key = getUserKey(name);
+        btn.disabled = true;
+        btn.innerText = 'Entrando...';
+
+        try {
+            const snap = await USERS_REF.child(key).get();
+            let userData = snap.exists() ? snap.val() : null;
+
+            if (!userData) {
+                const localCache = getLocalUsers();
+                userData = localCache[key] || null;
+            }
+
+            if (!userData || userData.pass !== pass) {
+                alert('Nome ou senha incorretos!');
+                return;
+            }
+
+            userData.checkins = Array.isArray(userData.checkins)
+                ? userData.checkins
+                : (userData.checkins ? Object.values(userData.checkins) : []);
+
+            currentUser = userData;
+            saveLocalUser(currentUser);
+            setCloudStatus('☁️ Firebase RTDB Sincronizado');
+            routeUser();
+        } catch (err) {
+            console.error(err);
+            alert('Erro ao buscar conta no Firebase.');
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'Entrar';
+        }
+    }
+
+    function routeUser() {
+        if (!currentUser.role) {
+            showScreen('screen-role');
+        } else if (currentUser.role === 'piloto') {
+            if (!currentUser.pilotData) {
+                document.getElementById('setup-balance').innerText = formatMoney(currentUser.balance || 12500);
+                showScreen('screen-pilot-setup');
+            } else {
+                loadPilotDashboard();
+            }
+        } else {
+            loadPassengerStep1();
+        }
+    }
+
+    async function selectRole(role) {
+        currentUser.role = role;
+        await syncCurrentUser();
+        routeUser();
+    }
+
+    function logout() {
+        stopCamera();
+        currentUser = null;
+        showScreen('screen-login');
+    }
+
+    function formatMoney(val) {
+        const num = Number(val || 0);
+        return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // 4. Salvar Dados do Piloto
+    async function savePilotInfo() {
+        const canac = document.getElementById('pilot-canac').value.trim();
+        const license = document.getElementById('pilot-license').value;
+        const hours = document.getElementById('pilot-hours').value.trim();
+        const plane = document.getElementById('pilot-plane').value.trim();
+
+        if (!canac || !hours || !plane) {
+            alert('Preencha todas as informações de piloto!');
+            return;
+        }
+
+        currentUser.pilotData = { canac, license, hours, plane };
+        await syncCurrentUser();
+        loadPilotDashboard();
+    }
+
+    function loadPilotDashboard() {
+        document.getElementById('pilot-welcome').innerText = `👨‍✈️ Cmte. ${currentUser.name.split(' ')[0]}`;
+        document.getElementById('dash-balance').innerText = formatMoney(currentUser.balance || 12500);
+        document.getElementById('pilot-summary').innerHTML = `
+            <strong>CANAC:</strong> ${currentUser.pilotData.canac} | <strong>Licença:</strong> ${currentUser.pilotData.license}<br>
+            <strong>Horas de Voo:</strong> ${currentUser.pilotData.hours}h | <strong>Aeronave:</strong> ${currentUser.pilotData.plane}
+        `;
+        document.getElementById('scan-output').innerHTML = '';
+        showScreen('screen-pilot-dash');
+    }
+
+    // 5. Leitura de QR Code
+    function startCameraScan() {
+        stopCamera();
+        document.getElementById('btn-stop-cam').style.display = 'block';
+        html5QrCode = new Html5Qrcode("reader");
+        html5QrCode.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            (decodedText) => {
+                stopCamera();
+                processScannedQR(decodedText);
+            },
+            (errorMessage) => {}
+        ).catch(err => {
+            alert('Não foi possível abrir a câmera. Verifique a permissão ou use "Selecionar Arquivo".');
+            document.getElementById('btn-stop-cam').style.display = 'none';
+        });
+    }
+
+    function stopCamera() {
+        if (html5QrCode) {
+            html5QrCode.stop().then(() => {
+                html5QrCode.clear();
+                html5QrCode = null;
+            }).catch(() => {});
+        }
+        document.getElementById('btn-stop-cam').style.display = 'none';
+    }
+
+    function triggerFileScan() {
+        stopCamera();
+        document.getElementById('qr-file-input').click();
+    }
+
+    function scanFromFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const fileScanner = new Html5Qrcode("reader");
+        fileScanner.scanFile(file, true)
+            .then(decodedText => {
+                fileScanner.clear();
+                processScannedQR(decodedText);
+            })
+            .catch(err => {
+                alert('Não foi possível ler um QR Code válido nessa imagem.');
+            });
+    }
+
+    function processScannedQR(text) {
+        const output = document.getElementById('scan-output');
+        try {
+            const data = JSON.parse(text);
+            if (data.nomes && data.dataViagem) {
+                const namesHtml = data.nomes.map((n, i) => `<li>${i + 1}. ${n}</li>`).join('');
+                const lugarDestino = data.lugarDestino || data.destino || 'Não informado';
+                output.innerHTML = `
+                    <div class="scan-result">
+                        <h3 style="color: #6ee7b7; margin-bottom: 8px;">✅ Check-in Validado!</h3>
+                        <p><strong>📅 Data da Viagem:</strong> ${formatDateBR(data.dataViagem)}</p>
+                        <p><strong>🛫 Origem:</strong> ${data.origem || 'N/A'}</p>
+                        <p><strong>📍 Lugar onde vai:</strong> ${lugarDestino}</p>
+                        <p style="margin-top: 8px;"><strong>👥 Passageiros (${data.nomes.length}):</strong></p>
+                        <ul style="margin-left: 18px; margin-top: 4px;">${namesHtml}</ul>
+                    </div>
+                `;
+            } else {
+                throw new Error();
+            }
+        } catch (e) {
+            output.innerHTML = `
+                <div class="scan-result" style="background:#7f1d1d; border-color:#ef4444;">
+                    <strong>QR Code lido, mas não é um check-in válido do sistema:</strong><br>${text}
+                </div>
+            `;
+        }
+    }
+
+    // 6. Passageiro: Lista Dinâmica de até 10 pessoas
+    function loadPassengerStep1() {
+        document.getElementById('pass-welcome').innerText = `🧳 ${currentUser.name.split(' ')[0]}`;
+        const list = document.getElementById('passengers-list');
+        list.innerHTML = '';
+        addPassengerField(currentUser.name);
+        showScreen('screen-pass-step1');
+    }
+
+    function addPassengerField(defaultName = '') {
+        const list = document.getElementById('passengers-list');
+        const currentCount = list.children.length;
+
+        if (currentCount >= 10) {
+            alert('O limite máximo é de 10 pessoas por check-in!');
+            return;
+        }
+
+        const row = document.createElement('div');
+        row.className = 'passenger-row';
+        row.innerHTML = `
+            <input type="text" class="pass-name-input" placeholder="Nome completo da pessoa ${currentCount + 1}" value="${defaultName}">
+            ${currentCount > 0 ? '<button class="btn-danger" onclick="removePassengerField(this)">X</button>' : ''}
+        `;
+        list.appendChild(row);
+        updatePassengerCount();
+    }
+
+    function removePassengerField(btn) {
+        btn.parentElement.remove();
+        updatePassengerCount();
+    }
+
+    function updatePassengerCount() {
+        const count = document.getElementById('passengers-list').children.length;
+        document.getElementById('pass-count').innerText = count;
+    }
+
+    function goToFlightDetails() {
+        const inputs = document.querySelectorAll('.pass-name-input');
+        tempPassengers = [];
+
+        for (let inp of inputs) {
+            if (!inp.value.trim()) {
+                alert('Preencha o nome completo de todas as pessoas na lista!');
+                return;
+            }
+            tempPassengers.push(inp.value.trim());
+        }
+
+        selectedPlace = null;
+        document.getElementById('flight-place-input').value = '';
+        document.getElementById('place-status').innerText = '';
+        document.getElementById('place-suggestions').style.display = 'none';
+        document.getElementById('selected-place-card').style.display = 'none';
+
+        showScreen('screen-pass-step2');
+    }
+
+    // Detecção de lugar real (Mapa / Geocoding)
+    function handlePlaceTyping() {
+        const query = document.getElementById('flight-place-input').value.trim();
+        const statusEl = document.getElementById('place-status');
+        const sugBox = document.getElementById('place-suggestions');
+        const cardEl = document.getElementById('selected-place-card');
+
+        selectedPlace = null;
+        cardEl.style.display = 'none';
+
+        clearTimeout(placeSearchTimer);
+
+        if (query.length < 3) {
+            statusEl.className = 'place-status';
+            statusEl.innerText = query.length > 0 ? 'Digite pelo menos 3 letras para buscar o lugar...' : '';
+            sugBox.style.display = 'none';
+            return;
+        }
+
+        statusEl.className = 'place-status searching';
+        statusEl.innerText = '🔎 Detectando lugar real no mapa...';
+
+        placeSearchTimer = setTimeout(async () => {
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&q=${encodeURIComponent(query)}`;
+                const response = await fetch(url, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const results = await response.json();
+
+                sugBox.innerHTML = '';
+                if (!results || results.length === 0) {
+                    statusEl.className = 'place-status error';
+                    statusEl.innerText = '❌ Nenhum lugar real encontrado com esse nome. Tente outro local.';
+                    sugBox.style.display = 'none';
+                    return;
+                }
+
+                statusEl.className = 'place-status found';
+                statusEl.innerText = `✅ ${results.length} lugar(es) detectado(s)! Toque em um para confirmar:`;
+                sugBox.style.display = 'block';
+
+                results.forEach((item) => {
+                    const div = document.createElement('div');
+                    div.className = 'suggestion-item';
+                    div.innerHTML = `<strong>📍 ${item.display_name.split(',')[0]}</strong><br><span style="color:#94a3b8; font-size:12px;">${item.display_name}</span>`;
+                    div.onclick = () => confirmPlace(item);
+                    sugBox.appendChild(div);
+                });
+            } catch (err) {
+                statusEl.className = 'place-status error';
+                statusEl.innerText = '⚠️ Erro ao consultar o mapa. Verifique sua conexão com a internet.';
+                sugBox.style.display = 'none';
+            }
+        }, 450);
+    }
+
+    function confirmPlace(item) {
+        const shortName = item.display_name.split(',')[0].trim();
+        selectedPlace = {
+            nome: shortName,
+            enderecoCompleto: item.display_name,
+            lat: item.lat,
+            lon: item.lon
         };
 
-        await set(userRef, newUser);
-        currentUserKey = key;
-        currentUserData = newUser;
-        localStorage.setItem("activeUserKey", key);
-        showScreen("offerPlus");
-      } catch (e) {
-        errEl.textContent = "Erro ao conectar ao Firebase: " + e.message;
-      }
-    };
+        document.getElementById('flight-place-input').value = shortName;
+        document.getElementById('place-suggestions').style.display = 'none';
+        document.getElementById('place-status').className = 'place-status found';
+        document.getElementById('place-status').innerText = '✅ Lugar real confirmado!';
 
-    // Entrar em conta existente
-    document.getElementById("btnDoLogin").onclick = async () => {
-      const name = document.getElementById("loginName").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const errEl = document.getElementById("loginError");
-      errEl.textContent = "";
+        const card = document.getElementById('selected-place-card');
+        card.style.display = 'block';
+        card.innerHTML = `
+            <strong style="color:#34d399;">📍 Destino Confirmado:</strong><br>
+            <span>${item.display_name}</span>
+        `;
+    }
 
-      if (!name || !password) {
-        errEl.textContent = "Digite seu nome e senha.";
-        return;
-      }
+    // 7. Salvar Check-in na Conta (Firebase + Cache) e Gerar QR Code
+    async function finishCheckin() {
+        const origin = document.getElementById('flight-origin').value.trim();
+        const placeText = document.getElementById('flight-place-input').value.trim();
+        const date = document.getElementById('flight-date').value;
+        const doc = document.getElementById('flight-doc').value.trim();
+        const baggage = document.getElementById('flight-baggage').value;
+        const btn = document.getElementById('btn-finish-checkin');
 
-      const key = sanitizeKey(name);
-      try {
-        const snap = await get(ref(db, "users/" + key));
-        if (!snap.exists()) {
-          errEl.textContent = "Conta não encontrada.";
-          return;
+        if (!origin || !placeText || !date || !doc) {
+            alert('Preencha todas as informações do voo, incluindo o lugar onde vai!');
+            return;
         }
-        const data = snap.val();
-        if (data.password !== password) {
-          errEl.textContent = "Senha incorreta.";
-          return;
+
+        if (!selectedPlace) {
+            alert('Escolha um lugar real da lista detectada no mapa para confirmar que ele existe!');
+            return;
         }
-        currentUserKey = key;
-        currentUserData = data;
-        localStorage.setItem("activeUserKey", key);
-        enterMainApp();
-      } catch (e) {
-        errEl.textContent = "Erro ao entrar: " + e.message;
-      }
-    };
 
-    // Anúncio genérico com contagem regressiva
-    function runAdModal({ seconds, title, desc, onComplete }) {
-      if (isAdShowing) return;
-      isAdShowing = true;
+        const newCheckin = {
+            id: 'CHK-' + Math.floor(100000 + Math.random() * 900000),
+            nomes: tempPassengers,
+            origem: origin,
+            lugarDestino: selectedPlace.enderecoCompleto,
+            lugarCurto: selectedPlace.nome,
+            dataViagem: date,
+            documento: doc,
+            bagagem: baggage,
+            criadoEm: new Date().toISOString()
+        };
 
-      const overlay = document.getElementById("adOverlay");
-      const timerEl = document.getElementById("adTimer");
-      const titleEl = document.getElementById("adTitle");
-      const descEl = document.getElementById("adDesc");
-      const closeBtn = document.getElementById("btnCloseAd");
+        if (!Array.isArray(currentUser.checkins)) {
+            currentUser.checkins = [];
+        }
 
-      let remaining = seconds;
-      titleEl.textContent = title;
-      descEl.textContent = desc;
-      timerEl.textContent = remaining;
-      closeBtn.disabled = true;
-      closeBtn.textContent = `Aguarde ${remaining}s...`;
-      overlay.classList.remove("hidden");
+        btn.disabled = true;
+        btn.innerText = 'Salvando no Firebase...';
 
-      clearInterval(adInterval);
-      adInterval = setInterval(() => {
-        remaining--;
-        if (remaining > 0) {
-          timerEl.textContent = remaining;
-          closeBtn.textContent = `Aguarde ${remaining}s...`;
+        currentUser.checkins.unshift(newCheckin);
+        await syncCurrentUser();
+
+        btn.disabled = false;
+        btn.innerText = 'Concluir e Salvar Check-in';
+
+        alert('Check-in concluído e salvo na sua conta no Firebase!');
+        openHistory();
+    }
+
+    // 8. Meu Histórico com QR Code
+    function openHistory() {
+        const container = document.getElementById('history-list');
+        container.innerHTML = '';
+
+        const list = Array.isArray(currentUser.checkins) ? currentUser.checkins : [];
+
+        if (list.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#94a3b8; margin-top:20px;">Você ainda não tem nenhum check-in salvo.</p>';
         } else {
-          clearInterval(adInterval);
-          timerEl.textContent = "0";
-          closeBtn.disabled = false;
-          closeBtn.textContent = "Concluir anúncio";
-          closeBtn.onclick = () => {
-            overlay.classList.add("hidden");
-            isAdShowing = false;
-            if (onComplete) onComplete();
-          };
+            list.forEach((chk, index) => {
+                const card = document.createElement('div');
+                card.className = 'history-card';
+                const qrId = `qrcode-${index}`;
+                const destinoExibido = chk.lugarDestino || chk.destino || 'Não informado';
+                const nomesArray = Array.isArray(chk.nomes) ? chk.nomes : [];
+
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="badge">${chk.id}</span>
+                        <span style="font-size:13px; color:#38bdf8; font-weight:bold;">📅 ${formatDateBR(chk.dataViagem)}</span>
+                    </div>
+                    <p style="margin-top:10px; font-size:14px;"><strong>🛫 Origem:</strong> ${chk.origem}</p>
+                    <p style="margin-top:6px; font-size:14px;"><strong>📍 Lugar onde vai:</strong> ${destinoExibido}</p>
+                    <p style="font-size:13px; color:#cbd5e1; margin-top:6px;"><strong>Bagagem:</strong> ${chk.bagagem}</p>
+                    <p style="font-size:13px; color:#cbd5e1; margin-top:6px;"><strong>Passageiros (${nomesArray.length}):</strong><br>${nomesArray.join(', ')}</p>
+                    
+                    <div style="text-align:center; margin-top:12px;">
+                        <div id="${qrId}" class="qr-box"></div>
+                        <br>
+                        <button class="btn btn-secondary" style="padding:8px 14px; font-size:13px; width:auto; margin-top:4px;" onclick="downloadQR('${qrId}', '${chk.id}')">⬇️ Baixar Imagem do QR Code</button>
+                    </div>
+                `;
+                container.appendChild(card);
+
+                const qrPayload = JSON.stringify({
+                    id: chk.id,
+                    nomes: nomesArray,
+                    dataViagem: chk.dataViagem,
+                    origem: chk.origem,
+                    lugarDestino: destinoExibido
+                });
+
+                new QRCode(document.getElementById(qrId), {
+                    text: qrPayload,
+                    width: 150,
+                    height: 150
+                });
+            });
         }
-      }, 1000);
+
+        showScreen('screen-history');
     }
 
-    // Ativar 10 minutos de Plus após anúncio de 15s
-    async function startTenMinutesPlus() {
-      const now = Date.now();
-      const baseTime = (currentUserData?.plusUntil && currentUserData.plusUntil > now)
-        ? currentUserData.plusUntil
-        : now;
-      const newPlusUntil = baseTime + PLUS_DURATION_MS;
-
-      currentUserData.plusUntil = newPlusUntil;
-      if (currentUserKey) {
-        await update(ref(db, "users/" + currentUserKey), { plusUntil: newPlusUntil });
-      }
-      enterMainApp();
-    }
-
-    document.getElementById("btnWatchAdForPlus").onclick = () => {
-      runAdModal({
-        seconds: 15,
-        title: "Anúncio do Plano Plus (15s)",
-        desc: "Quando terminar, você ganha 10 minutos de Plus.",
-        onComplete: startTenMinutesPlus
-      });
-    };
-
-    document.getElementById("btnRenewPlus").onclick = () => {
-      runAdModal({
-        seconds: 15,
-        title: "Renovar Plus (15s)",
-        desc: "Assista até o fim para adicionar +10 minutos de Plus.",
-        onComplete: startTenMinutesPlus
-      });
-    };
-
-    // Loop de anúncios a cada 5 minutos quando NÃO tem Plus
-    function startFiveMinuteAdLoop() {
-      clearInterval(freeAdScheduler);
-      freeAdScheduler = setInterval(() => {
-        const hasPlus = currentUserData && currentUserData.plusUntil > Date.now();
-        if (!hasPlus && !screens.app.classList.contains("hidden")) {
-          runAdModal({
-            seconds: 8,
-            title: "Anúncio do site (a cada 5 minutos)",
-            desc: "Sem Plus ativo, anúncios aparecem a cada 5 minutos. Ative o Plus para removê-los!",
-            onComplete: null
-          });
+    function downloadQR(qrElementId, codeId) {
+        const img = document.querySelector(`#${qrElementId} img`);
+        if (img && img.src) {
+            const a = document.createElement('a');
+            a.href = img.src;
+            a.download = `Checkin_${codeId}.png`;
+            a.click();
         }
-      }, FREE_AD_INTERVAL_MS);
     }
 
-    function updatePlusUI() {
-      const now = Date.now();
-      const until = currentUserData?.plusUntil || 0;
-      const diff = until - now;
-      const badge = document.getElementById("plusBadge");
-      const countdownText = document.getElementById("plusCountdownText");
-
-      if (diff > 0) {
-        const totalSec = Math.floor(diff / 1000);
-        const min = Math.floor(totalSec / 60);
-        const sec = totalSec % 60;
-        badge.className = "badge badge-plus";
-        badge.textContent = "PLUS ATIVO • SEM ANÚNCIOS";
-        countdownText.textContent = `Tempo restante do Plus: ${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-      } else {
-        badge.className = "badge badge-free";
-        badge.textContent = "PLANO GRATUITO • ANÚNCIOS A CADA 5 MIN";
-        countdownText.textContent = "Seu Plus expirou ou ainda não foi ativado. Anúncios continuam aparecendo a cada 5 minutos.";
-      }
+    function backToPassenger() {
+        loadPassengerStep1();
     }
 
-    async function enterMainApp() {
-      if (currentUserKey) {
-        const snap = await get(ref(db, "users/" + currentUserKey));
-        if (snap.exists()) currentUserData = snap.val();
-      }
-      document.getElementById("welcomeUser").textContent = `Olá, ${currentUserData?.name || "Usuário"}!`;
-      showScreen("app");
-      updatePlusUI();
-
-      clearInterval(countdownInterval);
-      countdownInterval = setInterval(updatePlusUI, 1000);
-      startFiveMinuteAdLoop();
+    function formatDateBR(dateStr) {
+        if (!dateStr) return '';
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
+</script>
 
-    document.getElementById("btnLogout").onclick = () => {
-      clearInterval(countdownInterval);
-      clearInterval(freeAdScheduler);
-      localStorage.removeItem("activeUserKey");
-      currentUserKey = null;
-      currentUserData = null;
-      showScreen("start");
-    };
-
-    // Ao reabrir o site, puxa o usuário salvo e checa o tempo real no Firebase
-    (async function autoRestoreSession() {
-      const savedKey = localStorage.getItem("activeUserKey");
-      if (!savedKey) return;
-      try {
-        const snap = await get(ref(db, "users/" + savedKey));
-        if (snap.exists()) {
-          currentUserKey = savedKey;
-          currentUserData = snap.val();
-          enterMainApp();
-        }
-      } catch (_) {}
-    })();
-  </script>
 </body>
 </html>
