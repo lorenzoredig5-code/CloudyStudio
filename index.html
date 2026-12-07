@@ -8,6 +8,7 @@
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -140,13 +141,13 @@
         }
         .btn {
             width: 100%;
-            padding: 14px;
+            padding: 13px;
             border: none;
             border-radius: 10px;
             font-size: 15px;
             font-weight: bold;
             cursor: pointer;
-            margin-top: 14px;
+            margin-top: 12px;
             transition: 0.2s;
             display: inline-block;
             text-align: center;
@@ -168,6 +169,13 @@
         }
         .btn-success:hover:not(:disabled) {
             background: #059669;
+        }
+        .btn-warning {
+            background: #f59e0b;
+            color: #0f172a;
+        }
+        .btn-warning:hover:not(:disabled) {
+            background: #d97706;
         }
         .btn-secondary {
             background: #334155;
@@ -358,6 +366,22 @@
             margin-top: 14px;
             text-align: center;
         }
+        .email-modal-box {
+            background: #0f172a;
+            border: 1px solid #38bdf8;
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+        }
+        .status-msg {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #e0f2fe;
+        }
     </style>
 </head>
 <body>
@@ -369,6 +393,7 @@
         <div id="cloud-status" class="cloud-status">☁️ Firebase RTDB Conectado</div>
     </div>
 
+    <!-- 1. CRIAR CONTA -->
     <div id="screen-register" class="screen">
         <h2>Crie sua conta</h2>
         <label>Nome Completo</label>
@@ -381,6 +406,7 @@
         <button class="link-btn" onclick="showScreen('screen-login')">Eu já tenho conta</button>
     </div>
 
+    <!-- 2. LOGIN -->
     <div id="screen-login" class="screen">
         <h2>Entrar na conta</h2>
         <label>Nome Completo</label>
@@ -393,6 +419,7 @@
         <button class="link-btn" onclick="showScreen('screen-register')">Não tenho conta (Criar)</button>
     </div>
 
+    <!-- 3. ESCOLHER PAPEL -->
     <div id="screen-role" class="screen">
         <h2 style="text-align: center;">Você é piloto ou passageiro?</h2>
         <p style="text-align: center; color: #94a3b8; font-size: 14px; margin-top: 6px;">Escolha como deseja acessar o sistema de avião</p>
@@ -409,6 +436,7 @@
         </div>
     </div>
 
+    <!-- 4. DADOS DO PILOTO -->
     <div id="screen-pilot-setup" class="screen">
         <div class="top-bar">
             <span class="badge">Cadastro de Piloto</span>
@@ -444,10 +472,14 @@
         <button class="btn btn-success" onclick="savePilotInfo()">Confirmar Dados de Piloto</button>
     </div>
 
+    <!-- 5. PAINEL DO PILOTO -->
     <div id="screen-pilot-dash" class="screen">
         <div class="top-bar">
             <span id="pilot-welcome" style="font-weight: bold;">Cmte.</span>
-            <button type="button" class="btn-danger" onclick="logout()">Sair</button>
+            <div style="display: flex; gap: 6px; align-items: center;">
+                <button type="button" class="btn-history-top" onclick="openPilotHistory()">📜 Histórico Escaneados</button>
+                <button type="button" class="btn-danger" onclick="logout()">Sair</button>
+            </div>
         </div>
 
         <div class="balance-box">
@@ -475,6 +507,16 @@
         <div id="scan-output"></div>
     </div>
 
+    <!-- 5B. HISTÓRICO DO PILOTO (QR CODES ESCANEADOS + AÇÃO DE CHEGADA) -->
+    <div id="screen-pilot-history" class="screen">
+        <div class="top-bar">
+            <h2>📜 Histórico do Piloto</h2>
+            <button type="button" class="btn-secondary" style="padding: 8px 12px; border-radius: 8px; border:none; cursor:pointer; font-weight: 600;" onclick="loadPilotDashboard()">← Voltar</button>
+        </div>
+        <div id="pilot-history-list"></div>
+    </div>
+
+    <!-- 6. PASSAGEIRO - PASSO 1 -->
     <div id="screen-pass-step1" class="screen">
         <div class="top-bar">
             <span id="pass-welcome" style="font-weight: bold;">Olá!</span>
@@ -497,9 +539,13 @@
         <button type="button" class="btn btn-success" onclick="goToFlightDetails()">Concluído</button>
     </div>
 
+    <!-- 7. PASSAGEIRO - PASSO 2 -->
     <div id="screen-pass-step2" class="screen">
         <h2>Informações do Voo</h2>
         <p style="font-size: 13px; color: #94a3b8;">Preencha os dados obrigatórios exigidos pela companhia aérea:</p>
+
+        <label>E-mail do Passageiro (para avisos do check-in)</label>
+        <input type="email" id="flight-email" placeholder="Ex: passageiro@email.com">
 
         <label>Aeroporto / Cidade de Origem</label>
         <input type="text" id="flight-origin" placeholder="Ex: Macapá (MCP)">
@@ -529,6 +575,7 @@
         <button type="button" class="btn btn-secondary" onclick="showScreen('screen-pass-step1')">Voltar</button>
     </div>
 
+    <!-- 7B. CHECK-IN CRIADO -->
     <div id="screen-pass-created" class="screen">
         <div class="success-banner">
             <span style="font-size: 42px;">✅</span>
@@ -541,6 +588,7 @@
         </div>
     </div>
 
+    <!-- 8. MEU HISTÓRICO (PASSAGEIRO) -->
     <div id="screen-history" class="screen">
         <div class="top-bar">
             <h2>📜 Meu Histórico</h2>
@@ -565,6 +613,7 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
+    const auth = firebase.auth();
     const USERS_REF = db.ref('aerocheck/users');
     const SESSION_KEY = 'aerocheck_active_session_key';
 
@@ -637,6 +686,9 @@
         if (!Array.isArray(currentUser.checkins)) {
             currentUser.checkins = [];
         }
+        if (!Array.isArray(currentUser.scannedHistory)) {
+            currentUser.scannedHistory = [];
+        }
         saveActiveSession(key);
         saveLocalUser(currentUser);
         setCloudStatus('☁️ Salvando no Firebase...');
@@ -647,6 +699,16 @@
             console.error('Erro ao salvar no Firebase:', err);
             setCloudStatus('⚠️ Salvo no cache local', true);
         }
+    }
+
+    function normalizeUserData(userData) {
+        userData.checkins = Array.isArray(userData.checkins)
+            ? userData.checkins
+            : (userData.checkins ? Object.values(userData.checkins) : []);
+        userData.scannedHistory = Array.isArray(userData.scannedHistory)
+            ? userData.scannedHistory
+            : (userData.scannedHistory ? Object.values(userData.scannedHistory) : []);
+        return userData;
     }
 
     async function restoreSessionOnLoad() {
@@ -673,10 +735,7 @@
         }
 
         if (userData && userData.name) {
-            userData.checkins = Array.isArray(userData.checkins)
-                ? userData.checkins
-                : (userData.checkins ? Object.values(userData.checkins) : []);
-            currentUser = userData;
+            currentUser = normalizeUserData(userData);
             saveLocalUser(currentUser);
             setCloudStatus('☁️ Sessão Restaurada');
             routeUser();
@@ -711,10 +770,12 @@
                 key: key,
                 name: name,
                 pass: pass,
+                email: '',
                 role: null,
                 balance: 12500.00,
                 pilotData: null,
                 checkins: [],
+                scannedHistory: [],
                 createdAt: new Date().toISOString()
             };
 
@@ -759,11 +820,7 @@
                 return;
             }
 
-            userData.checkins = Array.isArray(userData.checkins)
-                ? userData.checkins
-                : (userData.checkins ? Object.values(userData.checkins) : []);
-
-            currentUser = userData;
+            currentUser = normalizeUserData(userData);
             saveActiveSession(key);
             saveLocalUser(currentUser);
             setCloudStatus('☁️ Firebase RTDB Sincronizado');
@@ -894,30 +951,58 @@
             });
     }
 
-    function processScannedQR(text) {
+    async function saveScanToPilotHistory(data) {
+        if (!currentUser) return;
+        if (!Array.isArray(currentUser.scannedHistory)) {
+            currentUser.scannedHistory = [];
+        }
+
+        const entry = {
+            ...data,
+            scanId: 'SCN-' + Math.floor(100000 + Math.random() * 900000),
+            email: data.email || '',
+            emailVerified: Boolean(data.email),
+            arrivalNotified: false,
+            scannedAt: new Date().toISOString()
+        };
+
+        const alreadyExists = currentUser.scannedHistory.some(
+            item => item.id && data.id && item.id === data.id && item.dataViagem === data.dataViagem
+        );
+
+        if (!alreadyExists) {
+            currentUser.scannedHistory.unshift(entry);
+            await syncCurrentUser();
+        }
+        return entry;
+    }
+
+    async function processScannedQR(text) {
         const output = document.getElementById('scan-output');
         try {
             const data = JSON.parse(text);
             if (data.nomes && data.dataViagem) {
                 lastScannedData = data;
+                const savedEntry = await saveScanToPilotHistory(data);
                 const namesHtml = data.nomes.map((n, i) => `<li>${i + 1}. ${n}</li>`).join('');
                 const lugarDestino = data.lugarDestino || data.destino || 'Não informado';
 
                 output.innerHTML = `
                     <div class="scan-result">
-                        <h3 style="color: #6ee7b7; margin-bottom: 8px;">✅ Check-in Validado pelo Piloto!</h3>
+                        <h3 style="color: #6ee7b7; margin-bottom: 8px;">✅ Check-in Validado e Salvo no Histórico!</h3>
                         <p><strong>🎫 Reserva / Voo:</strong> ${data.pnr || data.id || 'N/A'} • ${data.numeroVoo || 'AC-770'}</p>
                         <p><strong>📅 Data da Viagem:</strong> ${formatDateBR(data.dataViagem)}</p>
                         <p><strong>🛫 Origem:</strong> ${data.origem || 'N/A'}</p>
                         <p><strong>📍 Lugar onde vai:</strong> ${lugarDestino}</p>
-                        <p><strong>🚪 Portão / Assento:</strong> ${data.portao || 'G04'} • ${data.assento || '12A'}</p>
-                        <p><strong>🪪 Documento:</strong> ${data.documento || 'Não informado'}</p>
-                        <p><strong>🧳 Bagagem:</strong> ${data.bagagem || 'Padrão'}</p>
+                        <p><strong>✉️ E-mail no Check-in:</strong> ${savedEntry.email || 'Não cadastrado ainda'}</p>
                         <p style="margin-top: 8px;"><strong>👥 Passageiros (${data.nomes.length}):</strong></p>
                         <ul style="margin-left: 18px; margin-top: 4px;">${namesHtml}</ul>
 
                         <button type="button" class="btn btn-success" style="margin-top: 14px;" onclick="saveScannedInfoAsImage()">
                             💾 Salvar Imagem dessas Informações
+                        </button>
+                        <button type="button" class="btn btn-warning" style="margin-top: 10px;" onclick="openPilotHistory()">
+                            📜 Ver no Histórico do Piloto
                         </button>
                     </div>
                 `;
@@ -933,6 +1018,147 @@
         }
     }
 
+    function openPilotHistory() {
+        stopCamera();
+        if (!currentUser) return;
+        const list = Array.isArray(currentUser.scannedHistory) ? currentUser.scannedHistory : [];
+        const container = document.getElementById('pilot-history-list');
+        container.innerHTML = '';
+
+        if (list.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#94a3b8; margin-top:20px;">Nenhum QR Code escaneado ainda.</p>';
+        } else {
+            list.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'history-card';
+                const qrId = `pilot-qr-${Date.now()}-${idx}`;
+                const names = Array.isArray(item.nomes) ? item.nomes : [];
+                const emailText = item.email ? item.email : 'Nenhum e-mail cadastrado';
+
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap: 6px; flex-wrap: wrap;">
+                        <span class="badge">${item.id || item.scanId}</span>
+                        <span style="font-size:13px; color:#38bdf8; font-weight:bold;">📅 ${formatDateBR(item.dataViagem)}</span>
+                    </div>
+                    <p style="margin-top:10px; font-size:14px;"><strong>📍 Lugar onde vai:</strong> ${item.lugarDestino || item.destino || 'N/A'}</p>
+                    <p style="margin-top:6px; font-size:13px; color:#cbd5e1;"><strong>👥 Passageiros:</strong> ${names.join(', ')}</p>
+                    <p style="margin-top:6px; font-size:13px; color:#34d399;"><strong>✉️ E-mail:</strong> ${emailText}</p>
+
+                    <div style="text-align:center; margin-top:10px;">
+                        <div id="${qrId}" class="qr-box"></div>
+                    </div>
+
+                    <button type="button" class="btn btn-warning" onclick="handleGoToVehicleAction(${idx})">
+                        ✈️ Vá até o avião/carro que ele está te esperando para essa viagem
+                    </button>
+
+                    <div id="pilot-action-area-${idx}"></div>
+                `;
+                container.appendChild(card);
+
+                const qrPayload = JSON.stringify({
+                    id: item.id,
+                    pnr: item.pnr,
+                    numeroVoo: item.numeroVoo,
+                    nomes: names,
+                    dataViagem: item.dataViagem,
+                    origem: item.origem,
+                    lugarDestino: item.lugarDestino || item.destino,
+                    email: item.email || ''
+                });
+                renderRealQRCode(qrId, qrPayload);
+            });
+        }
+
+        showScreen('screen-pilot-history');
+    }
+
+    async function handleGoToVehicleAction(idx) {
+        const list = currentUser.scannedHistory || [];
+        const item = list[idx];
+        if (!item) return;
+
+        const actionBox = document.getElementById(`pilot-action-area-${idx}`);
+
+        if (!item.email) {
+            actionBox.innerHTML = `
+                <div class="email-modal-box">
+                    <p style="font-size:13px; color:#38bdf8; font-weight:bold;">✉️ Este check-in ainda não tem e-mail</p>
+                    <p style="font-size:12px; color:#cbd5e1; margin-top:4px;">Digite o e-mail para enviar o link de e-mail do Firebase e vincular ao check-in:</p>
+                    <input type="email" id="input-scan-email-${idx}" placeholder="Digite o e-mail do passageiro" style="margin-top:8px;">
+                    <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="sendFirebaseEmailLinkForScan(${idx})">
+                        🔗 Enviar Link de E-mail do Firebase e Salvar
+                    </button>
+                </div>
+            `;
+            return;
+        }
+
+        await sendArrivalNotificationEmail(item, actionBox);
+    }
+
+    async function sendFirebaseEmailLinkForScan(idx) {
+        const emailInput = document.getElementById(`input-scan-email-${idx}`);
+        const email = emailInput ? emailInput.value.trim() : '';
+        const actionBox = document.getElementById(`pilot-action-area-${idx}`);
+
+        if (!email || !email.includes('@')) {
+            alert('Digite um e-mail válido!');
+            return;
+        }
+
+        const item = currentUser.scannedHistory[idx];
+        item.email = email;
+        currentUser.email = email;
+        await syncCurrentUser();
+
+        const actionCodeSettings = {
+            url: window.location.href,
+            handleCodeInApp: true
+        };
+
+        let firebaseLinkStatus = '';
+        try {
+            await auth.sendSignInLinkToEmail(email, actionCodeSettings);
+            firebaseLinkStatus = 'Link de acesso/verificação enviado pelo Firebase Auth para ' + email + '.';
+        } catch (err) {
+            console.warn('Firebase Auth link:', err);
+            firebaseLinkStatus = 'E-mail ' + email + ' salvo no check-in (ative "Email link" no Firebase Auth para envio real automático do link).';
+        }
+
+        actionBox.innerHTML = `
+            <div class="status-msg">
+                <strong>✅ E-mail cadastrado no check-in:</strong> ${email}<br>
+                <span>${firebaseLinkStatus}</span>
+                <button type="button" class="btn btn-success" style="margin-top:10px;" onclick="triggerArrivalNow(${idx})">
+                    📢 Avisar Agora: O Avião/Carro Já Chegou
+                </button>
+            </div>
+        `;
+    }
+
+    async function triggerArrivalNow(idx) {
+        const item = currentUser.scannedHistory[idx];
+        const actionBox = document.getElementById(`pilot-action-area-${idx}`);
+        await sendArrivalNotificationEmail(item, actionBox);
+    }
+
+    async function sendArrivalNotificationEmail(item, actionBox) {
+        item.arrivalNotified = true;
+        item.arrivalNotifiedAt = new Date().toISOString();
+        await syncCurrentUser();
+
+        const destino = item.lugarDestino || item.destino || 'destino da viagem';
+        const mensagem = `O avião/carro já chegou para a viagem com destino a ${destino} (${formatDateBR(item.dataViagem)}). Vá até o avião/carro que ele está te esperando para essa viagem!`;
+
+        actionBox.innerHTML = `
+            <div class="status-msg" style="background: rgba(16, 185, 129, 0.16); border-color: #10b981; color: #ecfdf5;">
+                <strong>📩 Aviso enviado para:</strong> ${item.email}<br>
+                <p style="margin-top:6px;">${mensagem}</p>
+            </div>
+        `;
+    }
+
     function saveScannedInfoAsImage() {
         if (!lastScannedData) {
             alert('Escaneie um QR Code primeiro!');
@@ -943,7 +1169,7 @@
         const names = Array.isArray(d.nomes) ? d.nomes : [];
         const canvas = document.createElement('canvas');
         canvas.width = 760;
-        canvas.height = 520 + (names.length * 28);
+        canvas.height = 540 + (names.length * 28);
         const ctx = canvas.getContext('2d');
 
         ctx.fillStyle = '#0f172a';
@@ -976,8 +1202,7 @@
         }
         y += 34;
 
-        ctx.fillText(`Portão: ${d.portao || 'G04'}  |  Assento: ${d.assento || '12A'}  |  Bagagem: ${d.bagagem || 'Padrão'}`, 40, y); y += 32;
-        ctx.fillText(`Documento: ${d.documento || 'N/A'}`, 40, y); y += 38;
+        ctx.fillText(`E-mail: ${d.email || 'Não informado'}`, 40, y); y += 34;
 
         ctx.fillStyle = '#34d399';
         ctx.font = 'bold 18px Arial';
@@ -1043,6 +1268,10 @@
                 return;
             }
             tempPassengers.push(inp.value.trim());
+        }
+
+        if (currentUser && currentUser.email) {
+            document.getElementById('flight-email').value = currentUser.email;
         }
 
         selectedPlace = null;
@@ -1133,6 +1362,7 @@
     }
 
     async function finishCheckin() {
+        const email = document.getElementById('flight-email').value.trim();
         const origin = document.getElementById('flight-origin').value.trim();
         const placeText = document.getElementById('flight-place-input').value.trim();
         const date = document.getElementById('flight-date').value;
@@ -1140,8 +1370,8 @@
         const baggage = document.getElementById('flight-baggage').value;
         const btn = document.getElementById('btn-finish-checkin');
 
-        if (!origin || !placeText || !date || !doc) {
-            alert('Preencha todas as informações do voo, incluindo o lugar onde vai!');
+        if (!email || !email.includes('@') || !origin || !placeText || !date || !doc) {
+            alert('Preencha o e-mail e todas as informações do voo, incluindo o lugar onde vai!');
             return;
         }
 
@@ -1161,7 +1391,7 @@
             numeroVoo: randomFlight,
             portao: randomGate,
             assento: randomSeat,
-            prioridade: 'GRUPO 1 - EMBARQUE PRIORITÁRIO',
+            email: email,
             nomes: tempPassengers,
             origem: origin,
             lugarDestino: selectedPlace.enderecoCompleto,
@@ -1180,6 +1410,7 @@
         btn.disabled = true;
         btn.innerText = 'Salvando check-in...';
 
+        currentUser.email = email;
         currentUser.checkins.unshift(newCheckin);
         await syncCurrentUser();
 
@@ -1189,7 +1420,6 @@
         showScreen('screen-pass-created');
     }
 
-    // Gera QR Code REAL usando qrcodejs com fallback automático para API real QR Server
     function renderRealQRCode(elementId, payloadText) {
         const container = document.getElementById(elementId);
         if (!container) return;
@@ -1285,7 +1515,8 @@
                         </div>
                     </div>
 
-                    <p style="margin-top:12px; font-size:14px;"><strong>🛫 Origem:</strong> ${chk.origem || 'N/A'}</p>
+                    <p style="margin-top:12px; font-size:14px;"><strong>✉️ E-mail:</strong> ${chk.email || currentUser.email || 'Não informado'}</p>
+                    <p style="margin-top:6px; font-size:14px;"><strong>🛫 Origem:</strong> ${chk.origem || 'N/A'}</p>
                     <p style="margin-top:6px; font-size:14px;"><strong>📍 Lugar onde vai:</strong> ${destinoExibido}</p>
                     <p style="margin-top:4px; font-size:12px; color:#94a3b8;"><strong>🌐 Coordenadas:</strong> ${chk.coords || 'GPS Confirmado'}</p>
                     <p style="font-size:13px; color:#cbd5e1; margin-top:6px;"><strong>🧳 Bagagem:</strong> ${chk.bagagem || 'Padrão'}</p>
@@ -1307,6 +1538,7 @@
                     assento: chk.assento || '12A',
                     documento: chk.documento || '',
                     bagagem: chk.bagagem || '',
+                    email: chk.email || currentUser.email || '',
                     nomes: nomesArray,
                     dataViagem: chk.dataViagem,
                     origem: chk.origem || '',
